@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.gitignore
+.env*
+!.env.example
+credentials
+npm-debug.log*
+README.md
+SPEC.md
+Dockerfile
+.dockerignore
+*.md

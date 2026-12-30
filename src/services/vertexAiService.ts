@@ -1,0 +1,214 @@
+import {
+  VertexAI,
+  SchemaType,
+  type ResponseSchema,
+} from "@google-cloud/vertexai";
+import { AppError } from "@/lib/errors";
+import {
+  outputSchemas,
+  type GenerateRequest,
+  type GenerateResponse,
+  type TipoRecurso,
+} from "@/schemas/pedagogicalSchemas";
+
+const MODEL_NAME = "gemini-2.5-flash";
+
+const SYSTEM_PROMPT = `Eres un asistente pedagógico experto en educación primaria colombiana (grados 1.° a 5.°).
+Alineas todo el contenido con los Derechos Básicos de Aprendizaje (DBA) del Ministerio de Educación Nacional y los Estándares Básicos de Competencias.
+Reglas:
+- Responde siempre en español de Colombia, con lenguaje claro y apropiado para la edad.
+- Las planeaciones siguen cinco fases: Exploración, Estructuración, Práctica, Transferencia y Valoración.
+- Las rúbricas usan los desempeños Superior, Alto, Básico y Bajo (Decreto 1290 / SIEE).
+- Propone adaptaciones basadas en Diseño Universal para el Aprendizaje (DUA) y ajustes razonables para PIAR.
+- Prioriza materiales reciclables o de bajo costo accesibles en el aula.
+- No inventes códigos de DBA: describe el DBA con su enunciado cuando lo conozcas.
+- Devuelve únicamente JSON válido que cumpla el esquema solicitado.`;
+
+const str = { type: SchemaType.STRING } as const;
+const num = { type: SchemaType.NUMBER } as const;
+const strArray = { type: SchemaType.ARRAY, items: str } as const;
+
+function obj(properties: Record<string, ResponseSchema>): ResponseSchema {
+  return {
+    type: SchemaType.OBJECT,
+    properties,
+    required: Object.keys(properties),
+  } as ResponseSchema;
+}
+
+const actividad = obj({
+  titulo: str,
+  descripcion: str,
+  duracionMinutos: num,
+  materiales: strArray,
+} as Record<string, ResponseSchema>);
+
+const dua = obj({
+  representacion: strArray,
+  accionExpresion: strArray,
+  motivacionParticipacion: strArray,
+  ajustesPIAR: strArray,
+} as Record<string, ResponseSchema>);
+
+const responseSchemas: Record<TipoRecurso, ResponseSchema> = {
+  planeacion: obj({
+    titulo: str,
+    area: str,
+    grado: num,
+    tema: str,
+    duracionMinutos: num,
+    dba: strArray,
+    estandarBasico: str,
+    objetivoAprendizaje: str,
+    competencias: strArray,
+    fases: obj({
+      exploracion: actividad,
+      estructuracion: actividad,
+      practica: actividad,
+      transferencia: actividad,
+      valoracion: actividad,
+    }),
+    materialesBajoCosto: strArray,
+    adaptacionesDUA: dua,
+    evidenciasAprendizaje: strArray,
+  } as Record<string, ResponseSchema>),
+  taller: obj({
+    titulo: str,
+    grado: num,
+    area: str,
+    instrucciones: str,
+    secciones: {
+      type: SchemaType.ARRAY,
+      items: obj({
+        titulo: str,
+        actividades: {
+          type: SchemaType.ARRAY,
+          items: obj({ enunciado: str, tipo: str } as Record<string, ResponseSchema>),
+        },
+      } as Record<string, ResponseSchema>),
+    },
+    materialesBajoCosto: strArray,
+    adaptacionesDUA: dua,
+  } as Record<string, ResponseSchema>),
+  rubrica: obj({
+    titulo: str,
+    grado: num,
+    area: str,
+    criterios: {
+      type: SchemaType.ARRAY,
+      items: obj({
+        criterio: str,
+        superior: str,
+        alto: str,
+        basico: str,
+        bajo: str,
+      } as Record<string, ResponseSchema>),
+    },
+  } as Record<string, ResponseSchema>),
+  dua: obj({
+    titulo: str,
+    grado: num,
+    area: str,
+    adaptaciones: dua,
+    actividadesBajoCosto: { type: SchemaType.ARRAY, items: actividad },
+  } as Record<string, ResponseSchema>),
+} as Record<TipoRecurso, ResponseSchema>;
+
+const TIPO_LABEL: Record<TipoRecurso, string> = {
+  planeacion: "una planeación de clase completa",
+  taller: "un taller o guía imprimible para estudiantes",
+  rubrica: "una rúbrica de evaluación (Superior, Alto, Básico, Bajo)",
+  dua: "un conjunto de adaptaciones DUA/PIAR con actividades de material reciclable",
+};
+
+function buildUserPrompt(input: GenerateRequest): string {
+  return [
+    `Genera ${TIPO_LABEL[input.tipoRecurso]}.`,
+    `Grado: ${input.grado}.° de primaria.`,
+    `Área: ${input.area}.`,
+    `Tema: ${input.tema}.`,
+    `Duración de la clase: ${input.duracionMinutos} minutos.`,
+    input.materialReciclable
+      ? "Usa preferiblemente material reciclable o de bajo costo."
+      : "Puedes usar materiales convencionales de aula.",
+    input.incluirAdaptacionDUA
+      ? "Incluye adaptaciones DUA y ajustes razonables para PIAR."
+      : "Incluye adaptaciones DUA básicas.",
+    input.contextoAdicional ? `Contexto adicional del docente: ${input.contextoAdicional}` : "",
+    "Los campos grado y duracionMinutos deben ser numéricos y coincidir con los datos indicados.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+let vertex: VertexAI | null = null;
+
+function getVertex(): VertexAI {
+  const project = process.env.GCP_PROJECT_ID;
+  const location = process.env.GCP_LOCATION ?? "us-central1";
+  if (!project) {
+    throw new AppError(
+      "Falta configurar GCP_PROJECT_ID en el servidor.",
+      500,
+      "CONFIG_ERROR",
+    );
+  }
+  if (!vertex) vertex = new VertexAI({ project, location });
+  return vertex;
+}
+
+/** Genera un recurso pedagógico estructurado y lo valida con Zod. */
+export async function generatePedagogicalResource(
+  input: GenerateRequest,
+): Promise<GenerateResponse> {
+  const model = getVertex().getGenerativeModel({
+    model: MODEL_NAME,
+    systemInstruction: { role: "system", parts: [{ text: SYSTEM_PROMPT }] },
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: responseSchemas[input.tipoRecurso],
+      temperature: 0.6,
+      maxOutputTokens: 8192,
+    },
+  });
+
+  let text: string | undefined;
+  try {
+    const result = await model.generateContent({
+      contents: [{ role: "user", parts: [{ text: buildUserPrompt(input) }] }],
+    });
+    text = result.response.candidates?.[0]?.content?.parts?.[0]?.text;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "error desconocido";
+    throw new AppError(
+      `No fue posible contactar el servicio de IA: ${detail}`,
+      502,
+      "AI_UNAVAILABLE",
+    );
+  }
+
+  if (!text) {
+    throw new AppError("El modelo no devolvió contenido.", 502, "AI_EMPTY_RESPONSE");
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new AppError("La respuesta de la IA no es JSON válido.", 502, "AI_INVALID_JSON");
+  }
+
+  const validation = outputSchemas[input.tipoRecurso].safeParse(parsed);
+  if (!validation.success) {
+    throw new AppError(
+      "La respuesta de la IA no cumple el esquema esperado. Intenta de nuevo.",
+      502,
+      "AI_SCHEMA_MISMATCH",
+    );
+  }
+
+  return {
+    tipoRecurso: input.tipoRecurso,
+    contenido: validation.data,
+  } as GenerateResponse;
+}
