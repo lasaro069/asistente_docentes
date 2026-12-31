@@ -11,6 +11,7 @@ it("AD-13 mantiene las etiquetas de acceso aun con datos escritos", () => {
   const html = renderToStaticMarkup(<AuthPanel />);
   expect(html).toMatch(/<label[^>]*>Correo electrónico<input[^>]*type="email"/);
   expect(html).toMatch(/<label[^>]*>Contraseña \(mínimo 8 caracteres\)<input[^>]*type="password"/);
+  expect(html).toContain("¿Olvidaste tu contraseña?");
 });
 
 it.each([0, 3])("AD-05 y AD-12 muestra planeación y la evaluación del grado %i", (grado) => {

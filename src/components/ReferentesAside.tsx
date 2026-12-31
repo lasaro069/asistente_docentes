@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   BookMarked,
@@ -20,6 +21,7 @@ import {
   referentesMetadata,
   type ReferenteSectionId,
 } from "@/lib/referentesEducacion";
+import { useAuthSession } from "./useAuthSession";
 
 const SECTION_ICONS: Record<ReferenteSectionId, typeof Scale> = {
   marco_normativo: Scale,
@@ -36,6 +38,8 @@ const DEFAULT_EXPANDED: Record<ReferenteSectionId, boolean> = {
 };
 
 export function ReferentesAside() {
+  const { session, authReady, isRecovery } = useAuthSession();
+  const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<Record<ReferenteSectionId, boolean>>(DEFAULT_EXPANDED);
 
@@ -47,6 +51,10 @@ export function ReferentesAside() {
   const totalLinks = useMemo(() => countTotalLinks(referentesAsideSections), []);
   const visibleLinks = useMemo(() => countTotalLinks(filteredSections), [filteredSections]);
   const hasQuery = query.trim().length > 0;
+
+  if (!authReady || !session || isRecovery || pathname === "/restablecer-contrasena") {
+    return null;
+  }
 
   function toggleSection(id: ReferenteSectionId) {
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
