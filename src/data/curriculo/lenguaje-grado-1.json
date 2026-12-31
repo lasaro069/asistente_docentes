@@ -1,0 +1,510 @@
+{
+  "metadata": {
+    "grado": 1,
+    "area": "Lenguaje",
+    "titulo": "Planeador Curricular Completo — Lenguaje Grado 1.°",
+    "descripcion": "Ejemplo guía de planeación multinivel (Anual, Mensual, Semanal y Diario) articulado con los Estándares Básicos de Competencias (EBC 1.°-3.°), Derechos Básicos de Aprendizaje V.2 (DBA 1 al 8), Mallas de Aprendizaje, Decreto 1290 (SIEE) y Decreto 1421 (DUA/PIAR).",
+    "intensidadHorariaSugerida": 5,
+    "marcoNormativo": [
+      "Constitución Política de Colombia (Art. 67)",
+      "Ley 115 de 1994 (Ley General de Educación)",
+      "Decreto 1075 de 2015 (DURSE: Decreto 1860/1994, Decreto 1850/2002, Decreto 1373/2007, Decreto 1290/2009, Decreto 1421/2017)",
+      "Decreto 1411 de 2022 (Tránsito armónico desde Educación Inicial y Transición)",
+      "Referentes MEN: Lineamientos Curriculares, EBC (1.°-3.°), DBA V.2 Lenguaje 1.° y Mallas de Aprendizaje"
+    ],
+    "notaUsoEjemplo": "Este ejemplo sirve como plantilla guía verificada para Lenguaje Grado 1.°. Las fechas reales de periodos, meses y semanas se recalculan automáticamente según el calendario escolar y los recesos configurados."
+  },
+  "ebc": [
+    {
+      "factor": "Producción textual",
+      "enunciadoCiclo": "Produzco textos orales que responden a distintos propósitos comunicativos y textos escritos que responden a diversas necesidades comunicativas.",
+      "subprocesosClave": [
+        "Expreso en forma clara mis ideas y sentimientos, según lo amerite la situación comunicativa.",
+        "Utilizo un vocabulario adecuado para expresar mis ideas y elijo el tipo de texto que requiere mi propósito.",
+        "Reviso, socializo y corrijo mis escritos teniendo en cuenta propuestas de compañeros y docente."
+      ]
+    },
+    {
+      "factor": "Comprensión e interpretación textual",
+      "enunciadoCiclo": "Comprendo textos que tienen diferentes formatos y finalidades.",
+      "subprocesosClave": [
+        "Leo diferentes clases de textos: manuales, tarjetas, afiches, cartas, periódicos y cuentos.",
+        "Reconozco la función social de los diversos tipos de textos que leo e identifico su silueta visual.",
+        "Elaboro hipótesis acerca del sentido global de los textos antes y durante el proceso de lectura."
+      ]
+    },
+    {
+      "factor": "Literatura",
+      "enunciadoCiclo": "Comprendo textos literarios para propiciar el desarrollo de mi capacidad creativa y lúdica.",
+      "subprocesosClave": [
+        "Leo fábulas, cuentos, poemas, relatos mitológicos, leyendas o cualquier otro texto literario.",
+        "Elaboro y socializo hipótesis predictivas acerca del contenido de los textos.",
+        "Recreo relatos y cuentos cambiando personajes, ambientes, hechos y épocas."
+      ]
+    },
+    {
+      "factor": "Medios de comunicación y otros sistemas simbólicos",
+      "enunciadoCiclo": "Reconozco los medios de comunicación masiva y caracterizo la información que difunden; comprendo la información que circula a través de algunos sistemas de comunicación no verbal.",
+      "subprocesosClave": [
+        "Identifico los diversos medios de comunicación masiva con los que interactúo (radio, televisión, prensa, internet).",
+        "Entiendo el lenguaje empleado en historietas y otros tipos de textos con imágenes fijas.",
+        "Relaciono gráficas con texto escrito, ya sea completándolas o explicándolas."
+      ]
+    },
+    {
+      "factor": "Ética de la comunicación",
+      "enunciadoCiclo": "Identifico los principales elementos y roles de la comunicación para enriquecer procesos comunicativos auténticos.",
+      "subprocesosClave": [
+        "Valoro las normas de cortesía, el respeto por el turno de habla y la escucha atenta.",
+        "Reconozco las diferencias de opinión en el aula y construyo acuerdos comunicativos respetuosos."
+      ],
+      "transversal": true
+    }
+  ],
+  "dba": [
+    {
+      "codigo": "DBA 1",
+      "enunciado": "Identifica los diferentes medios de comunicación como una posibilidad para informarse, participar y acceder al universo cultural que lo rodea.",
+      "evidencias": [
+        "Distingue entre radio, televisión, prensa y medios digitales de su entorno.",
+        "Comenta noticias o mensajes cotidianos escuchados o vistos en medios de comunicación."
+      ]
+    },
+    {
+      "codigo": "DBA 2",
+      "enunciado": "Relaciona códigos no verbales, como los movimientos corporales y los gestos de las manos o del rostro, con el significado que pueden tomar de acuerdo con el contexto.",
+      "evidencias": [
+        "Interpreta gestos, señas, señales del aula e imágenes según la situación comunicativa.",
+        "Acompaña sus narraciones orales con gestos y postura acordes con la intención."
+      ]
+    },
+    {
+      "codigo": "DBA 3",
+      "enunciado": "Reconoce en los textos literarios la posibilidad de desarrollar su capacidad creativa y lúdica.",
+      "evidencias": [
+        "Disfruta rondas, rimas, coplas, adivinanzas y cuentos participando activamente.",
+        "Crea finales alternativos o juegos de palabras a partir de textos literarios escuchados."
+      ]
+    },
+    {
+      "codigo": "DBA 4",
+      "enunciado": "Interpreta textos literarios como parte de su iniciación en la comprensión de textos.",
+      "evidencias": [
+        "Identifica personajes principales, lugares y momentos clave (inicio, desarrollo, final) en un cuento o fábula.",
+        "Responde preguntas literales e inferenciales sencillas sobre narraciones leídas en clase."
+      ]
+    },
+    {
+      "codigo": "DBA 5",
+      "enunciado": "Reconoce las temáticas presentes en los mensajes que escucha, a partir de la diferenciación de los sonidos que componen las palabras.",
+      "evidencias": [
+        "Discrimina sonidos iniciales y finales en palabras escuchadas.",
+        "Reconoce que cambiar un fonema modifica el significado de la palabra y el sentido del mensaje."
+      ]
+    },
+    {
+      "codigo": "DBA 6",
+      "enunciado": "Interpreta diversos textos a partir de la lectura de palabras sencillas y de las imágenes que contienen.",
+      "evidencias": [
+        "Lee palabras y enunciados breves apoyándose en ilustraciones y contexto impreso.",
+        "Relaciona etiquetas, avisos, listas o recetas cortas con su función comunicativa."
+      ]
+    },
+    {
+      "codigo": "DBA 7",
+      "enunciado": "Enuncia textos orales de diferente índole sobre temas de su interés o sugeridos por otros.",
+      "evidencias": [
+        "Expresa ideas, vivencias y preferencias de forma ordenada respetando turnos de habla.",
+        "Usa vocabulario nuevo aprendido en lecturas para describir objetos, personas o eventos."
+      ]
+    },
+    {
+      "codigo": "DBA 8",
+      "enunciado": "Escribe palabras que le permiten comunicar sus ideas, preferencias y aprendizajes.",
+      "evidencias": [
+        "Asocia fonemas y grafías de forma convencional para escribir palabras significativas.",
+        "Separa adecuadamente las palabras en frases cortas e inicia el uso de mayúscula y punto final."
+      ]
+    }
+  ],
+  "mallasAprendizaje": [
+    {
+      "eje": "Comprensión (Escucha y Lectura)",
+      "microhabilidades": [
+        "Reconocer temas tratados en textos escuchados y seguir instrucciones orales.",
+        "Responder preguntas abiertas y relacionar lecturas con experiencias personales.",
+        "Identificar personajes, características, autor/ilustrador y estructura básica de textos cotidianos."
+      ]
+    },
+    {
+      "eje": "Producción (Oralidad y Escritura)",
+      "microhabilidades": [
+        "Participar en conversaciones respetando turnos, volumen y entonación adecuada.",
+        "Incorporar vocabulario nuevo al narrar o describir.",
+        "Escribir palabras y enunciados breves con letra legible, separación de palabras y sentido comunicativo."
+      ]
+    },
+    {
+      "eje": "Adquisición del código escrito",
+      "microhabilidades": [
+        "Conciencia fonológica: rimas, segmentación silábica, sonido inicial y final.",
+        "Conocimiento del alfabeto: correspondencia grafía-fonema en mayúsculas y minúsculas.",
+        "Caracterización del texto impreso: direccionalidad izquierda-derecha, portada, espacios, mayúscula inicial y punto."
+      ]
+    }
+  ],
+  "periodos": [
+    {
+      "numero": 1,
+      "semanasLectivasInicio": 1,
+      "semanasLectivasFin": 10,
+      "ejeIntegrador": "Mi voz, mi cuerpo y los sonidos del entorno",
+      "preguntaOrientadora": "¿Cómo me comunico con gestos, palabras y sonidos?",
+      "factoresEbc": [
+        "Producción textual",
+        "Medios de comunicación y otros sistemas simbólicos",
+        "Literatura",
+        "Ética de la comunicación"
+      ],
+      "dbaCodigos": ["DBA 2", "DBA 3", "DBA 5", "DBA 7", "DBA 8"],
+      "enfasisMalla": "Tránsito armónico desde Transición: conciencia fonológica (rimas, sílabas, sonido inicial), vocales y consonantes de alta frecuencia (m, p, s, l, t), direccionalidad del texto impreso y turnos de habla.",
+      "productoPeriodo": "Álbum viajero de nombres propios, rimas y señales del aula + narración oral breve."
+    },
+    {
+      "numero": 2,
+      "semanasLectivasInicio": 11,
+      "semanasLectivasFin": 20,
+      "ejeIntegrador": "Leo el mundo con palabras e imágenes",
+      "preguntaOrientadora": "¿Qué nos cuentan los cuentos, fábulas y carteles?",
+      "factoresEbc": [
+        "Comprensión e interpretación textual",
+        "Literatura",
+        "Producción textual",
+        "Ética de la comunicación"
+      ],
+      "dbaCodigos": ["DBA 3", "DBA 4", "DBA 5", "DBA 6", "DBA 8"],
+      "enfasisMalla": "Correspondencia grafema-fonema (n, d, r/rr, c/q, b/v, f, g), lectura de palabras y frases cortas con apoyo icónico, reconocimiento de personajes/lugares en cuentos y fábulas, separación de palabras.",
+      "productoPeriodo": "Libro acordeón ilustrado con el recuento de un cuento y frases propias."
+    },
+    {
+      "numero": 3,
+      "semanasLectivasInicio": 21,
+      "semanasLectivasFin": 30,
+      "ejeIntegrador": "Me informo, pregunto y explico lo que descubro",
+      "preguntaOrientadora": "¿Para qué sirven las noticias, recetas e instructivos?",
+      "factoresEbc": [
+        "Medios de comunicación y otros sistemas simbólicos",
+        "Comprensión e interpretación textual",
+        "Producción textual",
+        "Ética de la comunicación"
+      ],
+      "dbaCodigos": ["DBA 1", "DBA 2", "DBA 6", "DBA 7", "DBA 8"],
+      "enfasisMalla": "Consolidación del alfabeto (j, h, ch, ll/y, ñ, z, k, w, x), sílabas inversas y primeras trabadas (pl, pr, bl, br, tr). Textos informativos, instructivos y medios de comunicación.",
+      "productoPeriodo": "Noticiero o mural informativo escolar + tarjeta instructiva paso a paso."
+    },
+    {
+      "numero": 4,
+      "semanasLectivasInicio": 31,
+      "semanasLectivasFin": 40,
+      "ejeIntegrador": "Soy autor y lector de mis propias historias",
+      "preguntaOrientadora": "¿Cómo escribo y comparto textos para otros?",
+      "factoresEbc": [
+        "Producción textual",
+        "Literatura",
+        "Comprensión e interpretación textual",
+        "Medios de comunicación y otros sistemas simbólicos",
+        "Ética de la comunicación"
+      ],
+      "dbaCodigos": ["DBA 1", "DBA 4", "DBA 6", "DBA 7", "DBA 8"],
+      "enfasisMalla": "Grupos consonánticos trabados (cl, cr, fl, fr, gl, gr, dr), uso básico de mayúscula inicial y punto final, planificación y revisión sencilla de cartas y cuentos cortos, lectura comprensiva.",
+      "productoPeriodo": "Feria de pequeños autores: cuento corto o carta familiar ilustrada y socializada."
+    }
+  ],
+  "unidadesMensuales": [
+    {
+      "indice": 1,
+      "periodo": 1,
+      "semanasLectivas": [1, 4],
+      "titulo": "Nos conocemos: mi nombre, los gestos y las rimas",
+      "dbaCodigos": ["DBA 2", "DBA 5", "DBA 7"],
+      "progresionCodigo": "Diagnóstico inicial, lectura del nombre propio, gestos y señales del aula, rimas, segmentación silábica con palmas y vocales (a, e, i, o, u).",
+      "tipologiaTextual": "Rimas, rondas, tarjetas de nombre y señales cotidianas",
+      "materialBajoCosto": ["Tarjetas de cartón reciclado", "Tapas plásticas", "Espejos pequeños"],
+      "evidenciaMensual": "Reconoce su nombre y clasifica imágenes por sonido vocálico inicial y número de sílabas."
+    },
+    {
+      "indice": 2,
+      "periodo": 1,
+      "semanasLectivas": [5, 8],
+      "titulo": "Cazadores de sonidos y cuentos con imágenes",
+      "dbaCodigos": ["DBA 3", "DBA 5", "DBA 6", "DBA 8"],
+      "progresionCodigo": "Consonantes m, p, s, l; formación de sílabas directas y palabras significativas; partes del libro (portada, autor, ilustrador).",
+      "tipologiaTextual": "Cuentos acumulativos, rondas y rótulos ilustrados",
+      "materialBajoCosto": ["Tapas con sílabas", "Cajas de huevos", "Cuentos de biblioteca"],
+      "evidenciaMensual": "Lee y construye palabras bisílabas (mapa, pato, sapo, mesa) y anticipa el contenido de un cuento."
+    },
+    {
+      "indice": 3,
+      "periodo": 1,
+      "semanasLectivas": [9, 12],
+      "titulo": "Palabras que nombran mi familia y mi barrio",
+      "dbaCodigos": ["DBA 3", "DBA 4", "DBA 6", "DBA 8"],
+      "progresionCodigo": "Consonantes t, n, d, r (suave/fuerte); cierre de Periodo 1 e inicio de Periodo 2; etiquetas, listas y adivinanzas.",
+      "tipologiaTextual": "Listas, etiquetas de empaques y adivinanzas",
+      "materialBajoCosto": ["Empaques reciclados con etiquetas", "Revistas usadas"],
+      "evidenciaMensual": "Elabora una lista ilustrada separando palabras y responde preguntas literales de un cuento."
+    },
+    {
+      "indice": 4,
+      "periodo": 2,
+      "semanasLectivas": [13, 16],
+      "titulo": "Fábulas, personajes y oraciones con sentido",
+      "dbaCodigos": ["DBA 4", "DBA 6", "DBA 7", "DBA 8"],
+      "progresionCodigo": "Consonantes c (ca-co-cu), q (que-qui), b, v, f; lectura de oraciones breves; inicio-nudo-desenlace en fábulas; mayúscula en nombres propios.",
+      "tipologiaTextual": "Fábulas y oraciones ilustradas",
+      "materialBajoCosto": ["Títeres con bolsas de papel o medias", "Palitos de paleta"],
+      "evidenciaMensual": "Dramatiza una fábula identificando personajes/moraleja y escribe 2 oraciones cortas con apoyo visual."
+    },
+    {
+      "indice": 5,
+      "periodo": 2,
+      "semanasLectivas": [17, 20],
+      "titulo": "Describimos animales y objetos del entorno",
+      "dbaCodigos": ["DBA 4", "DBA 5", "DBA 6", "DBA 8"],
+      "progresionCodigo": "Consonantes g (ga-go-gu / gue-gui), j, h, ñ; textos descriptivos breves; valoración lectora de mitad de año (cierre Periodo 2).",
+      "tipologiaTextual": "Fichas descriptivas e informativas sencillas",
+      "materialBajoCosto": ["Hojas secas y semillas", "Tarjetas de cartulina reciclada"],
+      "evidenciaMensual": "Produce una ficha descriptiva corta de 3 enunciados y lee frases sencillas con sentido."
+    },
+    {
+      "indice": 6,
+      "periodo": 3,
+      "semanasLectivas": [21, 24],
+      "titulo": "Los medios de comunicación en mi comunidad",
+      "dbaCodigos": ["DBA 1", "DBA 2", "DBA 7"],
+      "progresionCodigo": "Consonantes ch, ll, y, z, c (ce-ci); función de radio, TV, periódico, cartelera y señales de tránsito.",
+      "tipologiaTextual": "Noticias breves, afiches y señales del entorno",
+      "materialBajoCosto": ["Cajas de cartón (TV/radio de aula)", "Periódicos usados"],
+      "evidenciaMensual": "Diferencia al menos 3 medios de comunicación y presenta oralmente una noticia escolar breve."
+    },
+    {
+      "indice": 7,
+      "periodo": 3,
+      "semanasLectivas": [25, 28],
+      "titulo": "Paso a paso: recetas, juegos e instructivos",
+      "dbaCodigos": ["DBA 5", "DBA 6", "DBA 7", "DBA 8"],
+      "progresionCodigo": "Consonantes k, w, x y sílabas inversas (as, el, in, or, un); seguimiento y escritura de instrucciones numeradas.",
+      "tipologiaTextual": "Recetas ilustradas e instructivos de juegos tradicionales",
+      "materialBajoCosto": ["Papel periódico", "Plastilina casera o material del entorno"],
+      "evidenciaMensual": "Sigue una secuencia instructiva de 4 pasos y redacta/ilustra un instructivo simple."
+    },
+    {
+      "indice": 8,
+      "periodo": 3,
+      "semanasLectivas": [29, 32],
+      "titulo": "Poemas, coplas y combinaciones de sonidos",
+      "dbaCodigos": ["DBA 3", "DBA 5", "DBA 7", "DBA 8"],
+      "progresionCodigo": "Sílabas trabadas (pl, pr, bl, br, tr); cierre de Periodo 3 e inicio de Periodo 4; musicalidad, trabalenguas y coplas colombianas.",
+      "tipologiaTextual": "Coplas, poemas cortos y trabalenguas",
+      "materialBajoCosto": ["Botellas recicladas con semillas (maracas)", "Cartulina reutilizada"],
+      "evidenciaMensual": "Recita una copla o trabalenguas con entonación adecuada y escribe palabras con sílabas trabadas."
+    },
+    {
+      "indice": 9,
+      "periodo": 4,
+      "semanasLectivas": [33, 36],
+      "titulo": "Escribo cartas y tarjetas para personas especiales",
+      "dbaCodigos": ["DBA 1", "DBA 6", "DBA 7", "DBA 8"],
+      "progresionCodigo": "Sílabas trabadas (cl, cr, fl, fr, gl, gr, dr); silueta de la carta; planeación, borrador y revisión (mayúscula inicial y punto final).",
+      "tipologiaTextual": "Cartas familiares y tarjetas de invitación",
+      "materialBajoCosto": ["Sobres en papel reciclado", "Colores y estampillas dibujadas"],
+      "evidenciaMensual": "Redacta una carta corta (saludo, mensaje, despedida y firma) legible y coherente."
+    },
+    {
+      "indice": 10,
+      "periodo": 4,
+      "semanasLectivas": [37, 40],
+      "titulo": "Feria de pequeños autores: cuento final y balance",
+      "dbaCodigos": ["DBA 1", "DBA 2", "DBA 3", "DBA 4", "DBA 5", "DBA 6", "DBA 7", "DBA 8"],
+      "progresionCodigo": "Integración del código alfabético; creación de cuento breve ilustrado (inicio, problema, final); lectura compartida y valoración SIEE.",
+      "tipologiaTextual": "Cuento corto ilustrado de autoría propia",
+      "materialBajoCosto": ["Hojas recicladas cosidas con lana (librito)", "Lápices de colores"],
+      "evidenciaMensual": "Publica y lee en voz alta su cuento corto ante compañeros demostrando comprensión global."
+    }
+  ],
+  "semanaModelo": {
+    "numeroSemanaLectiva": 6,
+    "periodo": 1,
+    "mesReferencia": 2,
+    "unidad": "Cazadores de sonidos y cuentos con imágenes (Letra P y repaso M)",
+    "metaSemanal": "Reconocer el fonema y grafema /p/ en contexto literario, diferenciarlo de /m/, leer palabras y frases cortas con apoyo visual y producir etiquetas con sentido.",
+    "factoresEbc": [
+      "Comprensión e interpretación textual",
+      "Literatura",
+      "Producción textual",
+      "Ética de la comunicación"
+    ],
+    "dbaCodigos": ["DBA 3", "DBA 5", "DBA 6", "DBA 8"],
+    "sesiones": [
+      {
+        "diaNumero": 1,
+        "diaNombre": "Lunes",
+        "focoMalla": "Escucha, oralidad y literatura",
+        "tema": "Lectura compartida del cuento 'El pato Pepe busca su pelota'",
+        "dbaCodigos": ["DBA 3", "DBA 5"],
+        "evidenciaDiaria": "Mapa mural ilustrado de palabras con /p/ identificadas al escuchar."
+      },
+      {
+        "diaNumero": 2,
+        "diaNombre": "Martes",
+        "focoMalla": "Conciencia fonológica y código escrito",
+        "tema": "Fábrica de palabras con tapas: sonidos pa, pe, pi, po, pu y contraste con /m/",
+        "dbaCodigos": ["DBA 5", "DBA 8"],
+        "evidenciaDiaria": "Construye y lee al menos 5 palabras significativas (pato, mapa, pipa, puma, pepa)."
+      },
+      {
+        "diaNumero": 3,
+        "diaNombre": "Miércoles",
+        "focoMalla": "Caracterización del texto impreso y lectura",
+        "tema": "Lotería de sílabas y dibujos en parejas: direccionalidad y relación palabra-imagen",
+        "dbaCodigos": ["DBA 6"],
+        "evidenciaDiaria": "Completa su cartón de lotería y lee en voz alta 4 palabras y 1 frase corta."
+      },
+      {
+        "diaNumero": 4,
+        "diaNombre": "Jueves",
+        "focoMalla": "Producción escrita con sentido",
+        "tema": "Mini-diccionario ilustrado del salón y pie de foto del personaje favorito",
+        "dbaCodigos": ["DBA 8"],
+        "evidenciaDiaria": "Tarjeta del diccionario con dibujo, palabra bien segmentada y frase breve."
+      },
+      {
+        "diaNumero": 5,
+        "diaNombre": "Viernes",
+        "focoMalla": "Transferencia, juego teatral y valoración SIEE",
+        "tema": "Estaciones lúdicas de repaso (m y p) y narración gestual del cuento",
+        "dbaCodigos": ["DBA 2", "DBA 3", "DBA 6", "DBA 8"],
+        "evidenciaDiaria": "Reconstrucción oral-gestual del cuento evaluada con lista de chequeo SIEE."
+      }
+    ]
+  },
+  "sesionDiariaModelo": {
+    "semanaLectiva": 6,
+    "diaNumero": 2,
+    "diaNombre": "Martes",
+    "matrizArticulacionMEN": {
+      "ebc": "Producción textual y Comprensión (1.°-3.°): Produzco textos escritos que responden a diversas necesidades comunicativas y comprendo textos con diferentes formatos.",
+      "dba": "DBA 5 (diferenciación de sonidos en mensajes escuchados) y DBA 8 (escritura de palabras para comunicar ideas y aprendizajes).",
+      "evidenciaDba": "Diferencia el sonido inicial /p/ de /m/, combina sílabas conocidas para formar palabras sencillas y las escribe asociando fonema y grafía.",
+      "mallaDidactica": "Tránsito Oral-fonológico (sonido) -> Manipulativo (tapas silábicas) -> Escrito con sentido (palabra + dibujo), previniendo confusión visual p/q/b."
+    },
+    "planeacion": {
+      "titulo": "Fábrica de palabras con tapas: descubrimos los sonidos pa, pe, pi, po, pu",
+      "area": "Lenguaje",
+      "grado": 1,
+      "tema": "Fonema y grafema /p/ (pa, pe, pi, po, pu) en contraste con /m/",
+      "duracionMinutos": 60,
+      "dba": [
+        "DBA 5: Reconoce las temáticas presentes en los mensajes que escucha, a partir de la diferenciación de los sonidos que componen las palabras.",
+        "DBA 8: Escribe palabras que le permiten comunicar sus ideas, preferencias y aprendizajes."
+      ],
+      "estandarBasico": "Produzco textos escritos que responden a diversas necesidades comunicativas y comprendo textos que tienen diferentes formatos y finalidades (Ciclo 1.° a 3.°).",
+      "objetivoAprendizaje": "Identificar el sonido y la grafía de la letra p en palabras cotidianas, combinándola con vocales y sílabas con m para leer y escribir palabras significativas.",
+      "competencias": [
+        "Conciencia fonológica y discriminación auditiva (/p/ vs. /m/)",
+        "Codificación y decodificación silábica inicial",
+        "Comunicación oral respetuosa y trabajo cooperativo"
+      ],
+      "fases": {
+        "exploracion": {
+          "titulo": "La bolsa misteriosa de Pepe",
+          "descripcion": "El docente extrae objetos o láminas cotidianas (peine, pelota, moneda, manzana, papel). Los niños alargan el sonido inicial (ppp-elota, mmm-anzana) colocando la mano frente a la boca para sentir la salida de aire de /p/ frente a la vibración de /m/ y clasifican en dos aros.",
+          "duracionMinutos": 10,
+          "materiales": ["Bolsa de tela", "Objetos cotidianos o láminas", "Tiza o dos aros"]
+        },
+        "estructuracion": {
+          "titulo": "Del cuento a la regleta silábica",
+          "descripcion": "Se retoman palabras del cuento 'El pato Pepe' (Pepe, pato, mapa, puma). Se segmentan con palmas, se modela el trazo de P/p en el aire y en el renglón, y se demuestra con tapas sobre una caja de huevos cómo unir 'ma' + 'pa' = 'mapa' y cambiar una tapa para formar 'papa'.",
+          "duracionMinutos": 15,
+          "materiales": ["Tablero y marcadores", "Tapas con sílabas", "Caja de huevos de 6 espacios"]
+        },
+        "practica": {
+          "titulo": "Máquina reciclada de palabras en parejas",
+          "descripcion": "Cada pareja recibe un juego de tapas silábicas (pa, pe, pi, po, pu, ma, me, mi, mo, mu) y 5 tarjetas ilustradas. Nombran el dibujo, dan palmas por sílabas, ubican las tapas en la caja de huevos y leen en voz alta la palabra formada.",
+          "duracionMinutos": 15,
+          "materiales": ["Tapas plásticas marcadas", "Cajas de huevos", "Tarjetas de cartón ilustradas"]
+        },
+        "transferencia": {
+          "titulo": "Tarjeta ilustrada para el mural del salón",
+          "descripcion": "Cada estudiante elige su palabra favorita construida o crea un personaje breve con p y m (ej. 'Mi puma Pepe'), la escribe en una tarjeta reciclada junto a su dibujo y explica a su compañero qué escribió.",
+          "duracionMinutos": 10,
+          "materiales": ["Tarjetas de cartulina reciclada", "Lápiz y colores"]
+        },
+        "valoracion": {
+          "titulo": "Semáforo de sonidos y lista de chequeo",
+          "descripcion": "El docente pronuncia 4 palabras (pala, mesa, pomo, mano); los niños levantan tarjeta verde si inicia con /p/ o amarilla si inicia con /m/. Mientras tanto, verifica en los puestos la correspondencia fonema-grafema en las tarjetas.",
+          "duracionMinutos": 10,
+          "materiales": ["Tarjetas de cartón verde y amarilla", "Lista de chequeo docente"]
+        }
+      },
+      "materialesBajoCosto": [
+        "Tapas plásticas de colores con sílabas escritas con marcador permanente",
+        "Cajas o cubetas de huevos de 6 espacios recicladas",
+        "Tarjetas de cartón de empaques reutilizados",
+        "Cuaderno, lápiz y colores"
+      ],
+      "adaptacionesDUA": {
+        "representacion": [
+          "Tarjetas con alto contraste visual (letra gruesa + pictograma claro).",
+          "Apoyo multisensorial táctil-auditivo al sentir el aire de /p/ en la mano.",
+          "Código de color opcional: vocales en rojo y consonantes en azul."
+        ],
+        "accionExpresion": [
+          "Permitir responder señalando la tapa correcta, armando con letras móviles o expresando la palabra de forma oral.",
+          "Ofrecer renglón triple ancho o trazado previo en bandeja de arena/harina."
+        ],
+        "motivacionParticipacion": [
+          "Trabajo en parejas con roles rotativos: constructor de tapas y lector verificador.",
+          "Elección libre de la palabra para la tarjeta del mural."
+        ],
+        "ajustesPIAR": [
+          "Motricidad fina emergente: lápiz con adaptador de espuma/banda elástica y letras en relieve de foami reciclado.",
+          "Dificultad fonológica o hipoacusia leve: ubicar frente al docente para apoyo visual-labial y trabajar inicialmente 2 sílabas (pa, ma) sin distractores."
+        ]
+      },
+      "evidenciasAprendizaje": [
+        "Diferencia oralmente palabras que inician con /p/ frente a palabras con /m/.",
+        "Arma y lee con apoyo de tapas al menos 4 palabras bisílabas significativas.",
+        "Escribe en su tarjeta una palabra legible asociando grafema y fonema."
+      ]
+    },
+    "rubricaSIEE": {
+      "titulo": "Rúbrica formativa SIEE — Fonema /p/ y contraste con /m/ (Grado 1.°)",
+      "grado": 1,
+      "area": "Lenguaje",
+      "criterios": [
+        {
+          "criterio": "Discriminación fonológica /p/ vs. /m/ (DBA 5)",
+          "superior": "Diferencia de forma autónoma /p/ y /m/ en posición inicial e intermedia y propone nuevas palabras.",
+          "alto": "Diferencia correctamente /p/ y /m/ al escuchar palabras familiares con mínima orientación.",
+          "basico": "Identifica /p/ en palabras trabajadas en clase cuando se le modela el sonido prolongado.",
+          "bajo": "Requiere apoyo permanente para distinguir el sonido inicial de las palabras escuchadas."
+        },
+        {
+          "criterio": "Lectura y armado silábico (DBA 6)",
+          "superior": "Arma y lee con fluidez palabras con p y m, asociándolas a imágenes e identificando cambios de sentido.",
+          "alto": "Arma y lee correctamente la mayoría de palabras propuestas con tapas silábicas.",
+          "basico": "Arma y lee sílabas aisladas y 2 o 3 palabras sencillas con acompañamiento docente.",
+          "bajo": "Aún no asocia las sílabas trabajadas con la palabra correspondiente sin modelado directo."
+        },
+        {
+          "criterio": "Escritura con propósito (DBA 8)",
+          "superior": "Escribe palabras y una frase corta legible, separando palabras y relacionándolas con su dibujo.",
+          "alto": "Escribe palabras legibles con correspondencia fonema-grafema adecuada y dibujo coherente.",
+          "basico": "Copia o escribe palabras breves con algunos apoyos visuales o leves omisiones de letras.",
+          "bajo": "Produce trazos pre-silábicos o requiere guía directa y letras móviles para escribir."
+        }
+      ]
+    }
+  }
+}
