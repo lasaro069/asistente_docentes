@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  serverExternalPackages: ["@google-cloud/vertexai"],
+  serverExternalPackages: ["@google-cloud/vertexai", "jspdf", "jspdf-autotable"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

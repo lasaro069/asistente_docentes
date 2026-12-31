@@ -2,20 +2,20 @@ import { z } from "zod";
 
 export const TIPOS_RECURSO = ["planeacion", "taller", "rubrica", "dua"] as const;
 export const AREAS = [
-  "MatemÃ¡ticas",
+  "Matemáticas",
   "Lenguaje",
   "Ciencias Naturales",
   "Ciencias Sociales",
-  "InglÃ©s",
-  "EducaciÃ³n ArtÃ­stica",
-  "EducaciÃ³n FÃ­sica",
-  "Ã‰tica y Valores",
+  "Inglés",
+  "Educación Artística",
+  "Educación Física",
+  "Ética y Valores",
 ] as const;
 
-/** Payload de entrada del endpoint de generaciÃ³n. */
+/** Payload de entrada del endpoint de generación. */
 export const generateRequestSchema = z.object({
   tipoRecurso: z.enum(TIPOS_RECURSO).default("planeacion"),
-  grado: z.coerce.number().int().min(1, "El grado mÃ­nimo es 1").max(5, "El grado mÃ¡ximo es 5"),
+  grado: z.coerce.number().int().min(1, "El grado mínimo es 1").max(5, "El grado máximo es 5"),
   area: z.enum(AREAS),
   tema: z.string().trim().min(3, "Indica un tema de al menos 3 caracteres").max(200),
   duracionMinutos: z.coerce.number().int().min(15).max(240).default(60),
@@ -117,3 +117,44 @@ export type GenerateResponse =
   | { tipoRecurso: "taller"; contenido: Taller }
   | { tipoRecurso: "rubrica"; contenido: Rubrica }
   | { tipoRecurso: "dua"; contenido: Dua };
+
+export const uuidParamSchema = z.string().uuid("Identificador inválido");
+
+export const exportFormatSchema = z.enum(["pdf", "docx"]);
+export type ExportFormat = z.infer<typeof exportFormatSchema>;
+
+export const resourceListQuerySchema = z.object({
+  tipoRecurso: z.enum(TIPOS_RECURSO).optional(),
+  grado: z.coerce.number().int().min(1).max(5).optional(),
+  area: z.enum(AREAS).optional(),
+  q: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(12),
+});
+export type ResourceListQuery = z.infer<typeof resourceListQuerySchema>;
+
+export const updateResourceSchema = z
+  .object({
+    topic: z.string().trim().min(3, "El tema debe tener al menos 3 caracteres").max(200).optional(),
+    content: z.unknown().optional(),
+  })
+  .refine(
+    (v) => v.topic !== undefined || v.content !== undefined,
+    "Debes enviar al menos un campo para actualizar.",
+  );
+
+export const directExportSchema = z.object({
+  tipoRecurso: z.enum(TIPOS_RECURSO),
+  contenido: z.unknown(),
+  grado: z.coerce.number().int().min(1).max(5),
+  area: z.string().trim().min(1).max(100),
+  tema: z.string().trim().min(1).max(200),
+  format: exportFormatSchema,
+});
+
+export const profileUpdateSchema = z.object({
+  full_name: z.string().trim().min(2, "El nombre debe tener al menos 2 caracteres").max(150),
+  institution: z.string().trim().max(150).nullable().optional(),
+  default_grade: z.number().int().min(1).max(5).nullable().optional(),
+});
+export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
