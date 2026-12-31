@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { MAX_GRADE, MIN_GRADE } from "@/lib/grades";
 import {
-  AREAS,
+  ALL_AREAS,
   outputSchemas,
   TIPOS_RECURSO,
   type GenerateResponse,
@@ -27,8 +28,8 @@ export type AnyResource = GenerateResponse | PlannerGenerateResponse;
 
 export const allResourceListQuerySchema = z.object({
   tipoRecurso: z.enum(ALL_RESOURCE_TYPES).optional(),
-  grado: z.coerce.number().int().min(1).max(5).optional(),
-  area: z.enum(AREAS).optional(),
+  grado: z.coerce.number().int().min(MIN_GRADE).max(MAX_GRADE).optional(),
+  area: z.enum(ALL_AREAS).optional(),
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(12),
@@ -38,7 +39,7 @@ export type AllResourceListQuery = z.infer<typeof allResourceListQuerySchema>;
 export const allDirectExportSchema = z.object({
   tipoRecurso: z.enum(ALL_RESOURCE_TYPES),
   contenido: z.unknown(),
-  grado: z.coerce.number().int().min(1).max(5),
+  grado: z.coerce.number().int().min(MIN_GRADE).max(MAX_GRADE),
   area: z.string().trim().min(1).max(100),
   tema: z.string().trim().min(1).max(200),
   format: z.enum(["pdf", "docx"]),

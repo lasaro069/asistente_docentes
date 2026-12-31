@@ -1,4 +1,5 @@
 import { Clock, Recycle } from "lucide-react";
+import { formatGradeLabel } from "@/lib/grades";
 import type { Planeacion } from "@/schemas/pedagogicalSchemas";
 
 const FASES = [
@@ -34,7 +35,7 @@ export function PlaneacionViewer({ planeacion }: { planeacion: Planeacion }) {
       <header className="space-y-1">
         <h2 className="text-2xl font-bold text-slate-900">{planeacion.titulo}</h2>
         <p className="text-sm text-slate-600">
-          {planeacion.area} · {planeacion.grado}.° · {planeacion.tema}
+          {planeacion.area} · {formatGradeLabel(planeacion.grado)} · {planeacion.tema}
         </p>
         <p className="inline-flex items-center gap-1 text-sm text-slate-600">
           <Clock className="h-4 w-4" aria-hidden="true" /> {planeacion.duracionMinutos} minutos

@@ -11,11 +11,13 @@ import {
   TextRun,
   WidthType,
 } from "docx";
+import { formatGradeLabel, isPreschoolGrade } from "@/lib/grades";
 import type { AnyResource } from "@/schemas/allResources";
 import type {
   Dua,
   Planeacion,
   Rubrica,
+  Seguimiento,
   Taller,
 } from "@/schemas/pedagogicalSchemas";
 import type {
@@ -93,13 +95,18 @@ function buildHeaderSection(
   tipoLabel: string,
   meta: ExportDocumentMetadata,
 ): Paragraph[] {
+  const areaPrefix = isPreschoolGrade(meta.grade)
+    ? "Actividad rectora / Enfoque"
+    : "Área";
   const parts: Paragraph[] = [
     new Paragraph({
       children: [new TextRun({ text: tipoLabel.toUpperCase(), bold: true, size: 18, color: "4338CA" })],
       spacing: { after: 40 },
     }),
     heading(title, HeadingLevel.HEADING_1),
-    bodyParagraph(`Área: ${meta.area}  |  Grado: ${meta.grade}.° de primaria  |  Tema: ${meta.topic}`),
+    bodyParagraph(
+      `${areaPrefix}: ${meta.area}  |  Grado: ${formatGradeLabel(meta.grade)}  |  Tema: ${meta.topic}`,
+    ),
   ];
 
   const institutional: string[] = [];
@@ -246,6 +253,53 @@ function buildRubricaChildren(data: Rubrica, meta: ExportDocumentMetadata) {
   ];
 }
 
+function buildSeguimientoTable(data: Seguimiento): Table {
+  const rows = [
+    new TableRow({
+      children: [
+        headerCell("Dimensión", 16),
+        headerCell("Aspecto a observar", 22),
+        headerCell("En proceso", 22),
+        headerCell("Consolidado", 22),
+        headerCell("Evidencia observable", 18),
+      ],
+    }),
+    ...data.indicadoresDesarrollo.map(
+      (ind) =>
+        new TableRow({
+          children: [
+            textCell(ind.dimension, true, 16),
+            textCell(ind.aspectoObservar, false, 22),
+            textCell(ind.enProceso, false, 22),
+            textCell(ind.consolidado, false, 22),
+            textCell(ind.evidenciaObservacion, false, 18),
+          ],
+        }),
+    ),
+  ];
+
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: TABLE_BORDERS,
+    rows,
+  });
+}
+
+function buildSeguimientoChildren(data: Seguimiento, meta: ExportDocumentMetadata) {
+  return [
+    ...buildHeaderSection(data.titulo, RESOURCE_TYPE_LABELS.seguimiento, meta),
+    heading("Propósito de la educación inicial"),
+    bodyParagraph(data.propositoEducacionInicial),
+    bodyParagraph(`Actividad rectora priorizada: ${data.actividadRectora}`),
+    heading("Matriz de seguimiento cualitativo (Documento 25 MEN)"),
+    buildSeguimientoTable(data),
+    heading("Guía para registro anecdótico"),
+    ...bulletList(data.guiaRegistroAnecdotico),
+    heading("Recomendaciones para las familias"),
+    ...bulletList(data.recomendacionesFamilias),
+  ];
+}
+
 function buildDuaChildren(data: Dua, meta: ExportDocumentMetadata) {
   const rows = [
     new TableRow({
@@ -328,29 +382,46 @@ function buildPlaneadorDiarioChildren(data: PlaneadorDiario, meta: ExportDocumen
     }),
   ];
 
-  const rubricaRows = [
-    new TableRow({
-      children: [
-        headerCell("Criterio", 20),
-        headerCell("Superior", 20),
-        headerCell("Alto", 20),
-        headerCell("Básico", 20),
-        headerCell("Bajo", 20),
-      ],
-    }),
-    ...data.rubricaSIEE.criterios.map(
-      (c) =>
-        new TableRow({
-          children: [
-            textCell(c.criterio, true, 20),
-            textCell(c.superior, false, 20),
-            textCell(c.alto, false, 20),
-            textCell(c.basico, false, 20),
-            textCell(c.bajo, false, 20),
-          ],
-        }),
-    ),
-  ];
+  const evaluationBlocks: Array<Paragraph | Table> = [];
+  if (data.rubricaSIEE) {
+    const rubricaRows = [
+      new TableRow({
+        children: [
+          headerCell("Criterio", 20),
+          headerCell("Superior", 20),
+          headerCell("Alto", 20),
+          headerCell("Básico", 20),
+          headerCell("Bajo", 20),
+        ],
+      }),
+      ...data.rubricaSIEE.criterios.map(
+        (c) =>
+          new TableRow({
+            children: [
+              textCell(c.criterio, true, 20),
+              textCell(c.superior, false, 20),
+              textCell(c.alto, false, 20),
+              textCell(c.basico, false, 20),
+              textCell(c.bajo, false, 20),
+            ],
+          }),
+      ),
+    ];
+    evaluationBlocks.push(
+      heading("Rúbrica de evaluación formativa (Decreto 1290 / SIEE)"),
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: TABLE_BORDERS,
+        rows: rubricaRows,
+      }),
+    );
+  } else if (data.seguimientoDesarrollo) {
+    evaluationBlocks.push(
+      heading("Seguimiento cualitativo al desarrollo integral (Documento 25 MEN)"),
+      bodyParagraph(data.seguimientoDesarrollo.propositoEducacionInicial),
+      buildSeguimientoTable(data.seguimientoDesarrollo),
+    );
+  }
 
   return [
     ...buildHeaderSection(data.titulo, RESOURCE_TYPE_LABELS.planeador_diario, meta),
@@ -359,13 +430,13 @@ function buildPlaneadorDiarioChildren(data: PlaneadorDiario, meta: ExportDocumen
       `Fecha: ${data.fecha}  |  Periodo: ${data.periodo}  |  Duración: ${data.duracionMinutos} min`,
     ),
     heading("Matriz de articulación MEN"),
-    bodyParagraph(`EBC: ${data.matrizArticulacionMEN.ebc}`),
-    bodyParagraph(`DBA: ${data.matrizArticulacionMEN.dba}`),
-    bodyParagraph(`Evidencia DBA: ${data.matrizArticulacionMEN.evidenciaDba}`),
-    bodyParagraph(`Malla de Aprendizaje: ${data.matrizArticulacionMEN.mallaDidactica}`),
-    heading("Objetivo de aprendizaje"),
+    bodyParagraph(`EBC / Bases Curriculares: ${data.matrizArticulacionMEN.ebc}`),
+    bodyParagraph(`DBA / Desarrollo integral: ${data.matrizArticulacionMEN.dba}`),
+    bodyParagraph(`Evidencia: ${data.matrizArticulacionMEN.evidenciaDba}`),
+    bodyParagraph(`Malla / Actividad rectora: ${data.matrizArticulacionMEN.mallaDidactica}`),
+    heading("Objetivo / Propósito"),
     bodyParagraph(data.planeacion.objetivoAprendizaje),
-    heading("Secuencia didáctica (5 fases)"),
+    heading("Secuencia pedagógica (5 momentos / fases)"),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
       borders: TABLE_BORDERS,
@@ -374,14 +445,9 @@ function buildPlaneadorDiarioChildren(data: PlaneadorDiario, meta: ExportDocumen
     heading("Materiales reciclables / de bajo costo"),
     ...bulletList(data.planeacion.materialesBajoCosto),
     ...buildDuaSection(data.planeacion.adaptacionesDUA),
-    heading("Evidencias de aprendizaje"),
+    heading("Evidencias de aprendizaje / observación"),
     ...bulletList(data.planeacion.evidenciasAprendizaje),
-    heading("Rúbrica de evaluación formativa (Decreto 1290 / SIEE)"),
-    new Table({
-      width: { size: 100, type: WidthType.PERCENTAGE },
-      borders: TABLE_BORDERS,
-      rows: rubricaRows,
-    }),
+    ...evaluationBlocks,
   ];
 }
 
@@ -564,6 +630,9 @@ export async function generateDocxBuffer(
       break;
     case "rubrica":
       children = buildRubricaChildren(resource.contenido, metadata);
+      break;
+    case "seguimiento":
+      children = buildSeguimientoChildren(resource.contenido, metadata);
       break;
     case "dua":
       children = buildDuaChildren(resource.contenido, metadata);

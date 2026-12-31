@@ -27,7 +27,7 @@ export function AppHeader({ email, onSignOut }: AppHeaderProps) {
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Asistente Pedagógico</h1>
             <p className="text-sm text-slate-600">
-              Recursos de primaria (1.° a 5.°) alineados a los DBA y Estándares Básicos.
+              Recursos de preescolar y primaria (1.° a 5.°) alineados a los referentes del MEN.
             </p>
           </div>
         </Link>

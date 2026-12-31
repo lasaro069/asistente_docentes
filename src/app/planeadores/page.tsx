@@ -17,7 +17,8 @@ import {
   projectAcademicCalendar,
   type AcademicCalendarConfig,
 } from "@/lib/academicCalendar";
-import { AREAS } from "@/schemas/pedagogicalSchemas";
+import { isPreschoolGrade, PRESCHOOL_AREAS } from "@/lib/grades";
+import { ALL_AREAS, AREAS } from "@/schemas/pedagogicalSchemas";
 import {
   scopeToPlannerResourceType,
   type PlannerScope,
@@ -30,7 +31,7 @@ export default function PlaneadoresPage() {
 
   const [grado, setGrado] = useState<number>(1);
   const gradeTouched = useRef(false);
-  const [area, setArea] = useState<(typeof AREAS)[number]>("Lenguaje");
+  const [area, setArea] = useState<string>("Lenguaje");
   const [scope, setScope] = useState<PlannerScope>("diario");
   const [calendarConfig, setCalendarConfig] = useState<AcademicCalendarConfig>(() =>
     createDefaultCalendarConfig(2026, 3, 5),
@@ -52,8 +53,12 @@ export default function PlaneadoresPage() {
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((profile) => {
-        if (!cancelled && profile?.default_grade && !gradeTouched.current) {
-          setGrado(profile.default_grade);
+        if (!cancelled && typeof profile?.default_grade === "number" && !gradeTouched.current) {
+          const nextGrade = profile.default_grade;
+          setGrado(nextGrade);
+          if (isPreschoolGrade(nextGrade)) {
+            setArea(PRESCHOOL_AREAS[0]);
+          }
         }
       })
       .catch(() => undefined);
@@ -83,10 +88,21 @@ export default function PlaneadoresPage() {
     setScope("anual");
   }
 
+  function handleGradoChange(nextGrade: number) {
+    gradeTouched.current = true;
+    const nextPreschool = isPreschoolGrade(nextGrade);
+    setGrado(nextGrade);
+    if (nextPreschool && !(PRESCHOOL_AREAS as readonly string[]).includes(area)) {
+      setArea(PRESCHOOL_AREAS[0]);
+    } else if (!nextPreschool && !(AREAS as readonly string[]).includes(area)) {
+      setArea("Lenguaje");
+    }
+  }
+
   function handleGenerate() {
     generate({
       grado,
-      area,
+      area: area as (typeof ALL_AREAS)[number],
       scope,
       selectedMonth,
       selectedWeekNumber,
@@ -123,10 +139,7 @@ export default function PlaneadoresPage() {
             loading={loading}
             calendarConfig={calendarConfig}
             projection={projection}
-            onChangeGrado={(g) => {
-              gradeTouched.current = true;
-              setGrado(g);
-            }}
+            onChangeGrado={handleGradoChange}
             onChangeArea={setArea}
             onChangeScope={setScope}
             onChangeSelectedMonth={setSelectedMonth}

@@ -1,3 +1,4 @@
+import { formatGradeSlug } from "@/lib/grades";
 import type { AnyResourceType } from "@/schemas/allResources";
 
 export interface ExportDocumentMetadata {
@@ -13,6 +14,7 @@ export const RESOURCE_TYPE_LABELS: Record<AnyResourceType, string> = {
   planeacion: "Planeación de clase",
   taller: "Taller / Guía imprimible",
   rubrica: "Rúbrica de evaluación",
+  seguimiento: "Seguimiento al desarrollo (Doc. 25)",
   dua: "Adaptaciones DUA / PIAR",
   planeador_diario: "Planeador diario",
   planeador_semanal: "Planeador semanal",
@@ -38,7 +40,7 @@ export function buildExportFilename(
   format: "pdf" | "docx",
 ): string {
   const slug = slugify(topic) || "recurso";
-  return `${tipoRecurso}-grado-${grade}-${slug}.${format}`;
+  return `${tipoRecurso}-${formatGradeSlug(grade)}-${slug}.${format}`;
 }
 
 export function formatExportDate(isoDate?: string | null): string {

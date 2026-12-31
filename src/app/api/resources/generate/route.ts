@@ -28,6 +28,7 @@ export async function POST(request: Request) {
     let saved = false;
     let resourceId: string | null = null;
     let createdAt: string | null = null;
+    let saveWarning: string | null = null;
 
     const { data: inserted, error } = await supabase
       .from("pedagogical_resources")
@@ -44,6 +45,11 @@ export async function POST(request: Request) {
 
     if (error) {
       console.error("No se pudo guardar el recurso:", error.message);
+      const lower = error.message.toLowerCase();
+      saveWarning =
+        lower.includes("grade") || lower.includes("resource_type")
+          ? "No se guardó en la biblioteca porque falta aplicar la migración 004_add_preschool_support.sql en Supabase. Puedes exportarlo ahora mismo."
+          : "El recurso se generó correctamente, pero no pudo guardarse en la biblioteca. Puedes exportarlo ahora mismo.";
     } else if (inserted) {
       saved = true;
       resourceId = inserted.id;
@@ -55,6 +61,7 @@ export async function POST(request: Request) {
       createdAt,
       ...result,
       saved,
+      saveWarning,
     });
   } catch (error) {
     return toErrorResponse(error, "/api/resources/generate");

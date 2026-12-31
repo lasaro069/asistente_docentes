@@ -36,6 +36,14 @@ export function ResourceEditor({
   const [criterios, setCriterios] = useState(
     resource.tipoRecurso === "rubrica" ? resource.contenido.criterios : [],
   );
+  const [seguimientoProposito, setSeguimientoProposito] = useState(
+    resource.tipoRecurso === "seguimiento"
+      ? resource.contenido.propositoEducacionInicial
+      : "",
+  );
+  const [seguimientoActividad, setSeguimientoActividad] = useState(
+    resource.tipoRecurso === "seguimiento" ? resource.contenido.actividadRectora : "",
+  );
   const [diarioTema, setDiarioTema] = useState(
     resource.tipoRecurso === "planeador_diario" ? resource.contenido.tema : "",
   );
@@ -91,6 +99,13 @@ export function ResourceEditor({
         ...resource.contenido,
         titulo: titulo.trim(),
         criterios,
+      };
+    } else if (resource.tipoRecurso === "seguimiento") {
+      updatedContent = {
+        ...resource.contenido,
+        titulo: titulo.trim(),
+        propositoEducacionInicial: seguimientoProposito.trim(),
+        actividadRectora: seguimientoActividad.trim(),
       };
     } else if (resource.tipoRecurso === "planeador_diario") {
       updatedContent = {
@@ -252,6 +267,31 @@ export function ResourceEditor({
             </div>
           ))}
         </div>
+      )}
+
+      {resource.tipoRecurso === "seguimiento" && (
+        <>
+          <label className="block text-sm font-medium text-slate-700">
+            Propósito de la educación inicial
+            <textarea
+              rows={3}
+              required
+              className={`${inputClass} mt-1`}
+              value={seguimientoProposito}
+              onChange={(e) => setSeguimientoProposito(e.target.value)}
+            />
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            Actividad rectora priorizada
+            <input
+              type="text"
+              required
+              className={`${inputClass} mt-1`}
+              value={seguimientoActividad}
+              onChange={(e) => setSeguimientoActividad(e.target.value)}
+            />
+          </label>
+        </>
       )}
 
       {resource.tipoRecurso === "planeador_diario" && (

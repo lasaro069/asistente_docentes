@@ -3,8 +3,9 @@ import type { AnyResourceType } from "@/schemas/allResources";
 
 const LOADING_LABELS: Record<AnyResourceType, string> = {
   planeacion: "Generando tu planeación…",
-  taller: "Generando tu taller imprimible…",
+  taller: "Generando tu taller / experiencia…",
   rubrica: "Generando tu rúbrica de evaluación…",
+  seguimiento: "Generando tu guía de seguimiento al desarrollo…",
   dua: "Generando tus adaptaciones DUA / PIAR…",
   planeador_diario: "Generando tu planeador diario…",
   planeador_semanal: "Generando tu planeador semanal…",

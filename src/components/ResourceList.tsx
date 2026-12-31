@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Download, Eye, FileText, Trash2 } from "lucide-react";
+import { formatGradeLabel } from "@/lib/grades";
 import type { AnyResourceType } from "@/schemas/allResources";
 
 export interface ResourceListItem {
@@ -16,8 +17,9 @@ export interface ResourceListItem {
 
 const BADGE_MAP: Record<AnyResourceType, { label: string; style: string }> = {
   planeacion: { label: "Planeación", style: "bg-indigo-50 text-indigo-700" },
-  taller: { label: "Taller", style: "bg-sky-50 text-sky-700" },
-  rubrica: { label: "Rúbrica", style: "bg-violet-50 text-violet-700" },
+  taller: { label: "Taller / Experiencia", style: "bg-sky-50 text-sky-700" },
+  rubrica: { label: "Rúbrica SIEE", style: "bg-violet-50 text-violet-700" },
+  seguimiento: { label: "Seguimiento", style: "bg-teal-50 text-teal-800" },
   dua: { label: "DUA / PIAR", style: "bg-emerald-50 text-emerald-700" },
   planeador_diario: { label: "Plan. Diario", style: "bg-amber-50 text-amber-800" },
   planeador_semanal: { label: "Plan. Semanal", style: "bg-orange-50 text-orange-800" },
@@ -66,7 +68,7 @@ export function ResourceList({ items, busyId, onExport, onDelete }: ResourceList
                   {badge.label}
                 </span>
                 <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
-                  {item.grade}.° de primaria
+                  {formatGradeLabel(item.grade)}
                 </span>
                 <span className="text-slate-600">{item.area}</span>
                 <span className="text-slate-400">· {dateText}</span>

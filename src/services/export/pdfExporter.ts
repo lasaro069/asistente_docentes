@@ -1,10 +1,12 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { formatGradeLabel, isPreschoolGrade } from "@/lib/grades";
 import type { AnyResource } from "@/schemas/allResources";
 import type {
   Dua,
   Planeacion,
   Rubrica,
+  Seguimiento,
   Taller,
 } from "@/schemas/pedagogicalSchemas";
 import type {
@@ -55,7 +57,10 @@ class PdfCursor {
     this.doc.setFont("helvetica", "normal");
     this.doc.setFontSize(10);
     this.doc.setTextColor(71, 85, 105);
-    const line1 = `Área: ${meta.area}  |  Grado: ${meta.grade}.° de primaria  |  Tema: ${meta.topic}`;
+    const areaPrefix = isPreschoolGrade(meta.grade)
+      ? "Actividad rectora / Enfoque"
+      : "Área";
+    const line1 = `${areaPrefix}: ${meta.area}  |  Grado: ${formatGradeLabel(meta.grade)}  |  Tema: ${meta.topic}`;
     const line1Wrapped = this.doc.splitTextToSize(line1, this.contentWidth) as string[];
     this.doc.text(line1Wrapped, this.margin, this.y);
     this.y += line1Wrapped.length * 5;
@@ -203,6 +208,32 @@ function renderRubrica(cursor: PdfCursor, data: Rubrica, meta: ExportDocumentMet
   );
 }
 
+function renderSeguimiento(
+  cursor: PdfCursor,
+  data: Seguimiento,
+  meta: ExportDocumentMetadata,
+) {
+  cursor.addTitle(RESOURCE_TYPE_LABELS.seguimiento, data.titulo, meta);
+  cursor.addSectionHeading("Propósito de la educación inicial");
+  cursor.addParagraph(data.propositoEducacionInicial);
+  cursor.addParagraph(`Actividad rectora priorizada: ${data.actividadRectora}`, true);
+  cursor.addSectionHeading("Seguimiento cualitativo al desarrollo integral (Documento 25 MEN)");
+  cursor.addTable(
+    ["Dimensión", "Aspecto a observar", "En proceso", "Consolidado", "Evidencia observable"],
+    data.indicadoresDesarrollo.map((ind) => [
+      ind.dimension,
+      ind.aspectoObservar,
+      ind.enProceso,
+      ind.consolidado,
+      ind.evidenciaObservacion,
+    ]),
+  );
+  cursor.addSectionHeading("Guía para registro anecdótico");
+  cursor.addBullets(data.guiaRegistroAnecdotico);
+  cursor.addSectionHeading("Recomendaciones para las familias");
+  cursor.addBullets(data.recomendacionesFamilias);
+}
+
 function renderDua(cursor: PdfCursor, data: Dua, meta: ExportDocumentMetadata) {
   cursor.addTitle(RESOURCE_TYPE_LABELS.dua, data.titulo, meta);
   addDuaToPdf(cursor, data.adaptaciones);
@@ -276,17 +307,32 @@ function renderPlaneadorDiario(
   cursor.addSectionHeading("Evidencias de aprendizaje");
   cursor.addBullets(data.planeacion.evidenciasAprendizaje);
 
-  cursor.addSectionHeading("Rúbrica de evaluación formativa (Decreto 1290 / SIEE)");
-  cursor.addTable(
-    ["Criterio", "Superior", "Alto", "Básico", "Bajo"],
-    data.rubricaSIEE.criterios.map((c) => [
-      c.criterio,
-      c.superior,
-      c.alto,
-      c.basico,
-      c.bajo,
-    ]),
-  );
+  if (data.rubricaSIEE) {
+    cursor.addSectionHeading("Rúbrica de evaluación formativa (Decreto 1290 / SIEE)");
+    cursor.addTable(
+      ["Criterio", "Superior", "Alto", "Básico", "Bajo"],
+      data.rubricaSIEE.criterios.map((c) => [
+        c.criterio,
+        c.superior,
+        c.alto,
+        c.basico,
+        c.bajo,
+      ]),
+    );
+  } else if (data.seguimientoDesarrollo) {
+    cursor.addSectionHeading("Seguimiento cualitativo al desarrollo integral (Documento 25 MEN)");
+    cursor.addParagraph(data.seguimientoDesarrollo.propositoEducacionInicial);
+    cursor.addTable(
+      ["Dimensión", "Aspecto a observar", "En proceso", "Consolidado", "Evidencia observable"],
+      data.seguimientoDesarrollo.indicadoresDesarrollo.map((ind) => [
+        ind.dimension,
+        ind.aspectoObservar,
+        ind.enProceso,
+        ind.consolidado,
+        ind.evidenciaObservacion,
+      ]),
+    );
+  }
 }
 
 function renderPlaneadorSemanal(
@@ -410,6 +456,7 @@ export function generatePdfBytes(
 ): Uint8Array {
   const orientation =
     resource.tipoRecurso === "rubrica" ||
+    resource.tipoRecurso === "seguimiento" ||
     resource.tipoRecurso === "planeador_semanal" ||
     resource.tipoRecurso === "planeador_anual"
       ? "landscape"
@@ -426,6 +473,9 @@ export function generatePdfBytes(
       break;
     case "rubrica":
       renderRubrica(cursor, resource.contenido, metadata);
+      break;
+    case "seguimiento":
+      renderSeguimiento(cursor, resource.contenido, metadata);
       break;
     case "dua":
       renderDua(cursor, resource.contenido, metadata);

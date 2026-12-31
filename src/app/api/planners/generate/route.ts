@@ -47,9 +47,12 @@ export async function POST(request: Request) {
 
     if (error) {
       console.error("No se pudo guardar el planeador:", error.message);
-      saveWarning = error.message.toLowerCase().includes("resource_type")
-        ? "No se guardó en la biblioteca porque falta aplicar la migración 003_add_planner_resource_types.sql en Supabase. Puedes exportarlo ahora mismo."
-        : "El planeador se generó correctamente, pero no pudo guardarse en la biblioteca. Puedes exportarlo ahora mismo.";
+      const lower = error.message.toLowerCase();
+      saveWarning = lower.includes("grade")
+        ? "No se guardó en la biblioteca porque falta aplicar la migración 004_add_preschool_support.sql en Supabase. Puedes exportarlo ahora mismo."
+        : lower.includes("resource_type")
+          ? "No se guardó en la biblioteca porque falta aplicar la migración 003_add_planner_resource_types.sql en Supabase. Puedes exportarlo ahora mismo."
+          : "El planeador se generó correctamente, pero no pudo guardarse en la biblioteca. Puedes exportarlo ahora mismo.";
     } else if (inserted) {
       saved = true;
       resourceId = inserted.id;

@@ -90,6 +90,19 @@ describe("plannerSchemas", () => {
       }).success,
     ).toBe(true);
 
+    expect(
+      plannerGenerateRequestSchema.safeParse({
+        grado: 0,
+        area: "El juego",
+        scope: "diario",
+        selectedMonth: "2026-02",
+        selectedWeekNumber: 4,
+        selectedDate: "2026-02-24",
+        calendarConfig,
+        temaEnfoque: "Exploración sensorial",
+      }).success,
+    ).toBe(true);
+
     const calendario = {
       academicYear: 2026,
       weeklyHours: 5,

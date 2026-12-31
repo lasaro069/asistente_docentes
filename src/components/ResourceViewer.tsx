@@ -8,6 +8,7 @@ import { DuaViewer } from "./DuaViewer";
 import { PlaneacionViewer } from "./PlaneacionViewer";
 import { PlannerViewer } from "./planner/PlannerViewer";
 import { RubricaViewer } from "./RubricaViewer";
+import { SeguimientoViewer } from "./SeguimientoViewer";
 import { TallerViewer } from "./TallerViewer";
 
 interface ResourceViewerProps {
@@ -169,6 +170,9 @@ export function ResourceViewer({
       )}
       {resource.tipoRecurso === "taller" && <TallerViewer taller={resource.contenido} />}
       {resource.tipoRecurso === "rubrica" && <RubricaViewer rubrica={resource.contenido} />}
+      {resource.tipoRecurso === "seguimiento" && (
+        <SeguimientoViewer seguimiento={resource.contenido} />
+      )}
       {resource.tipoRecurso === "dua" && <DuaViewer dua={resource.contenido} />}
       {(resource.tipoRecurso === "planeador_diario" ||
         resource.tipoRecurso === "planeador_semanal" ||

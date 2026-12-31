@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Save } from "lucide-react";
+import { GRADE_OPTIONS } from "@/lib/grades";
 
 export interface ProfileData {
   full_name: string;
@@ -28,7 +29,9 @@ export function ProfileForm({
   const [fullName, setFullName] = useState(initialProfile.full_name);
   const [institution, setInstitution] = useState(initialProfile.institution ?? "");
   const [defaultGrade, setDefaultGrade] = useState<string>(
-    initialProfile.default_grade ? String(initialProfile.default_grade) : "",
+    initialProfile.default_grade !== null && initialProfile.default_grade !== undefined
+      ? String(initialProfile.default_grade)
+      : "",
   );
 
   function handleSubmit(e: FormEvent) {
@@ -36,7 +39,7 @@ export function ProfileForm({
     onSubmit({
       full_name: fullName.trim(),
       institution: institution.trim() || null,
-      default_grade: defaultGrade ? Number(defaultGrade) : null,
+      default_grade: defaultGrade !== "" ? Number(defaultGrade) : null,
     });
   }
 
@@ -84,11 +87,20 @@ export function ProfileForm({
           onChange={(e) => setDefaultGrade(e.target.value)}
         >
           <option value="">Sin preferencia</option>
-          {[1, 2, 3, 4, 5].map((g) => (
-            <option key={g} value={String(g)}>
-              {g}.° de primaria
-            </option>
-          ))}
+          <optgroup label="Educación Inicial / Preescolar">
+            {GRADE_OPTIONS.filter((g) => g.level === "preescolar").map((g) => (
+              <option key={g.value} value={String(g.value)}>
+                {g.label}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Básica Primaria">
+            {GRADE_OPTIONS.filter((g) => g.level === "primaria").map((g) => (
+              <option key={g.value} value={String(g.value)}>
+                {g.label}
+              </option>
+            ))}
+          </optgroup>
         </select>
       </label>
 

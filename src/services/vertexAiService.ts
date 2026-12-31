@@ -4,6 +4,7 @@ import {
   type ResponseSchema,
 } from "@google-cloud/vertexai";
 import { AppError } from "@/lib/errors";
+import { formatGradeLabel, isPreschoolGrade } from "@/lib/grades";
 import {
   outputSchemas,
   type GenerateRequest,
@@ -22,6 +23,16 @@ Reglas:
 - Propone adaptaciones basadas en Diseño Universal para el Aprendizaje (DUA) y ajustes razonables para PIAR.
 - Prioriza materiales reciclables o de bajo costo accesibles en el aula.
 - No inventes códigos de DBA: describe el DBA con su enunciado cuando lo conozcas.
+- Devuelve únicamente JSON válido que cumpla el esquema solicitado.`;
+
+const PRESCHOOL_SYSTEM_PROMPT = `Eres un asistente pedagógico experto en Educación Inicial y Preescolar en Colombia (Prejardín, Jardín y Transición).
+Alineas todo el contenido con el Decreto 2247 de 1997, Ley 1804 de 2016 (De Cero a Siempre), Decreto 1411 de 2022, las Bases Curriculares para la Educación Inicial y Preescolar, la Serie de Orientaciones Pedagógicas (Documentos 20 al 25: juego, arte, literatura y exploración del medio) y los DBA de Transición.
+Reglas:
+- Responde siempre en español de Colombia, con lenguaje cálido, lúdico, sensorial y apropiado para primera infancia.
+- En Educación Inicial NO se trabaja por asignaturas ni se usan calificaciones numéricas ni escala del Decreto 1290 (Superior/Alto/Básico/Bajo).
+- La valoración es cualitativa y descriptiva del desarrollo integral (Documento 25 MEN), centrada en observar procesos, interacciones y avances.
+- Propone experiencias pedagógicas basadas en las 4 actividades rectoras (juego, arte, literatura, exploración del medio) con materiales reciclables, naturales o de bajo costo seguros para niños pequeños.
+- Incluye adaptaciones DUA y ajustes razonables PIAR (Decreto 1421 de 2017).
 - Devuelve únicamente JSON válido que cumpla el esquema solicitado.`;
 
 const str = { type: SchemaType.STRING } as const;
@@ -105,6 +116,25 @@ const responseSchemas: Record<TipoRecurso, ResponseSchema> = {
       } as Record<string, ResponseSchema>),
     },
   } as Record<string, ResponseSchema>),
+  seguimiento: obj({
+    titulo: str,
+    grado: num,
+    area: str,
+    propositoEducacionInicial: str,
+    actividadRectora: str,
+    indicadoresDesarrollo: {
+      type: SchemaType.ARRAY,
+      items: obj({
+        dimension: str,
+        aspectoObservar: str,
+        enProceso: str,
+        consolidado: str,
+        evidenciaObservacion: str,
+      } as Record<string, ResponseSchema>),
+    },
+    guiaRegistroAnecdotico: strArray,
+    recomendacionesFamilias: strArray,
+  } as Record<string, ResponseSchema>),
   dua: obj({
     titulo: str,
     grado: num,
@@ -118,24 +148,33 @@ const TIPO_LABEL: Record<TipoRecurso, string> = {
   planeacion: "una planeación de clase completa",
   taller: "un taller o guía imprimible para estudiantes",
   rubrica: "una rúbrica de evaluación (Superior, Alto, Básico, Bajo)",
+  seguimiento: "una guía de seguimiento cualitativo al desarrollo integral (Documento 25 MEN)",
   dua: "un conjunto de adaptaciones DUA/PIAR con actividades de material reciclable",
 };
 
 function buildUserPrompt(input: GenerateRequest): string {
+  const preschool = isPreschoolGrade(input.grado);
+  const gradeLabel = formatGradeLabel(input.grado);
+  const areaLabel = preschool ? `Actividad rectora / Enfoque: ${input.area}.` : `Área: ${input.area}.`;
+  const tipoSolicitado =
+    preschool && input.tipoRecurso === "taller"
+      ? "una experiencia pedagógica lúdica o ficha sensorial imprimible para primera infancia (sin lectura compleja)"
+      : TIPO_LABEL[input.tipoRecurso];
+
   return [
-    `Genera ${TIPO_LABEL[input.tipoRecurso]}.`,
-    `Grado: ${input.grado}.° de primaria.`,
-    `Área: ${input.area}.`,
-    `Tema: ${input.tema}.`,
-    `Duración de la clase: ${input.duracionMinutos} minutos.`,
+    `Genera ${tipoSolicitado}.`,
+    `Grado: ${gradeLabel} (valor numérico del campo grado: ${input.grado}).`,
+    areaLabel,
+    `Tema o experiencia central: ${input.tema}.`,
+    `Duración de la experiencia/clase: ${input.duracionMinutos} minutos.`,
     input.materialReciclable
-      ? "Usa preferiblemente material reciclable o de bajo costo."
+      ? "Usa preferiblemente material reciclable, natural o de bajo costo."
       : "Puedes usar materiales convencionales de aula.",
     input.incluirAdaptacionDUA
       ? "Incluye adaptaciones DUA y ajustes razonables para PIAR."
       : "Incluye adaptaciones DUA básicas.",
     input.contextoAdicional ? `Contexto adicional del docente: ${input.contextoAdicional}` : "",
-    "Los campos grado y duracionMinutos deben ser numéricos y coincidir con los datos indicados.",
+    "Los campos grado y duracionMinutos deben ser numéricos y coincidir exactamente con los datos indicados.",
   ]
     .filter(Boolean)
     .join("\n");
@@ -167,9 +206,12 @@ export function getVertex(): VertexAI {
 export async function generatePedagogicalResource(
   input: GenerateRequest,
 ): Promise<GenerateResponse> {
+  const systemPrompt = isPreschoolGrade(input.grado)
+    ? PRESCHOOL_SYSTEM_PROMPT
+    : SYSTEM_PROMPT;
   const model = getVertex().getGenerativeModel({
     model: MODEL_NAME,
-    systemInstruction: { role: "system", parts: [{ text: SYSTEM_PROMPT }] },
+    systemInstruction: { role: "system", parts: [{ text: systemPrompt }] },
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: responseSchemas[input.tipoRecurso],

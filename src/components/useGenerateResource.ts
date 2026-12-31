@@ -24,6 +24,7 @@ export type GeneratedResourceResult = GenerateResponse & {
   id: string | null;
   createdAt: string | null;
   saved: boolean;
+  saveWarning: string | null;
   meta: {
     grade: number;
     area: string;
@@ -81,6 +82,7 @@ export function useGenerateResource() {
           id: data.id ?? null,
           createdAt: data.createdAt ?? null,
           saved: Boolean(data.saved),
+          saveWarning: data.saveWarning ?? null,
           tipoRecurso: data.tipoRecurso,
           contenido: data.contenido,
           meta: {

@@ -1,4 +1,5 @@
 import { Clock, Recycle } from "lucide-react";
+import { formatGradeLabel } from "@/lib/grades";
 import type { Dua } from "@/schemas/pedagogicalSchemas";
 
 function List({ items }: { items: string[] }) {
@@ -20,7 +21,7 @@ export function DuaViewer({ dua }: { dua: Dua }) {
         </span>
         <h2 className="text-2xl font-bold text-slate-900">{dua.titulo}</h2>
         <p className="text-sm text-slate-600">
-          {dua.area} · {dua.grado}.° de primaria
+          {dua.area} · {formatGradeLabel(dua.grado)}
         </p>
       </header>
 

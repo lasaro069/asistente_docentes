@@ -248,6 +248,27 @@ const SAMPLES: AnyResource[] = [
       calendario: CALENDARIO_SAMPLE,
     },
   },
+  {
+    tipoRecurso: "seguimiento",
+    contenido: {
+      titulo: "Seguimiento en Transición",
+      grado: 0,
+      area: "El juego",
+      propositoEducacionInicial: "Comunicación y disfrute de experiencias",
+      actividadRectora: "El juego",
+      indicadoresDesarrollo: [
+        {
+          dimension: "Comunicativa",
+          aspectoObservar: "Expresión oral",
+          enProceso: "Nombra objetos conocidos",
+          consolidado: "Relata experiencias cotidianas",
+          evidenciaObservacion: "Comparte su dibujo en asamblea",
+        },
+      ],
+      guiaRegistroAnecdotico: ["Registrar interacciones en juego libre"],
+      recomendacionesFamilias: ["Conversar sobre sus juegos diarios"],
+    },
+  },
 ];
 
 const METADATA = {
@@ -262,6 +283,9 @@ describe("exportadores PDF y DOCX", () => {
   it("genera nombres de archivo sanitizados", () => {
     expect(buildExportFilename("planeacion", 3, "Las vocales y sílabas!", "pdf")).toBe(
       "planeacion-grado-3-las-vocales-y-silabas.pdf",
+    );
+    expect(buildExportFilename("seguimiento", 0, "Juego simbólico", "docx")).toBe(
+      "seguimiento-transicion-juego-simbolico.docx",
     );
   });
 

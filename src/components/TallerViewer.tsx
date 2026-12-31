@@ -1,4 +1,5 @@
 import { Recycle } from "lucide-react";
+import { formatGradeLabel } from "@/lib/grades";
 import type { Taller } from "@/schemas/pedagogicalSchemas";
 
 function List({ items }: { items: string[] }) {
@@ -20,7 +21,7 @@ export function TallerViewer({ taller }: { taller: Taller }) {
         </span>
         <h2 className="text-2xl font-bold text-slate-900">{taller.titulo}</h2>
         <p className="text-sm text-slate-600">
-          {taller.area} · {taller.grado}.° de primaria
+          {taller.area} · {formatGradeLabel(taller.grado)}
         </p>
         <div className="grid gap-3 pt-2 text-sm text-slate-700 sm:grid-cols-2">
           <div className="border-b border-dashed border-slate-300 pb-1">

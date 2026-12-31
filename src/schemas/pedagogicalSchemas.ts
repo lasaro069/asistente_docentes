@@ -1,6 +1,16 @@
 import { z } from "zod";
+import { MAX_GRADE, MIN_GRADE, PRESCHOOL_AREAS } from "@/lib/grades";
 
-export const TIPOS_RECURSO = ["planeacion", "taller", "rubrica", "dua"] as const;
+export { PRESCHOOL_AREAS };
+
+export const TIPOS_RECURSO = [
+  "planeacion",
+  "taller",
+  "rubrica",
+  "seguimiento",
+  "dua",
+] as const;
+
 export const AREAS = [
   "Matemáticas",
   "Lenguaje",
@@ -12,11 +22,17 @@ export const AREAS = [
   "Ética y Valores",
 ] as const;
 
+export const ALL_AREAS = [...AREAS, ...PRESCHOOL_AREAS] as const;
+
 /** Payload de entrada del endpoint de generación. */
 export const generateRequestSchema = z.object({
   tipoRecurso: z.enum(TIPOS_RECURSO).default("planeacion"),
-  grado: z.coerce.number().int().min(1, "El grado mínimo es 1").max(5, "El grado máximo es 5"),
-  area: z.enum(AREAS),
+  grado: z.coerce
+    .number()
+    .int()
+    .min(MIN_GRADE, "El grado mínimo es Prejardín")
+    .max(MAX_GRADE, "El grado máximo es 5"),
+  area: z.enum(ALL_AREAS),
   tema: z.string().trim().min(3, "Indica un tema de al menos 3 caracteres").max(200),
   duracionMinutos: z.coerce.number().int().min(15).max(240).default(60),
   contextoAdicional: z.string().trim().max(1000).optional(),
@@ -94,6 +110,26 @@ export const rubricaSchema = z.object({
 });
 export type Rubrica = z.infer<typeof rubricaSchema>;
 
+export const seguimientoSchema = z.object({
+  titulo: z.string(),
+  grado: z.number().int().min(MIN_GRADE).max(MAX_GRADE),
+  area: z.string(),
+  propositoEducacionInicial: z.string(),
+  actividadRectora: z.string(),
+  indicadoresDesarrollo: z.array(
+    z.object({
+      dimension: z.string(),
+      aspectoObservar: z.string(),
+      enProceso: z.string(),
+      consolidado: z.string(),
+      evidenciaObservacion: z.string(),
+    }),
+  ),
+  guiaRegistroAnecdotico: z.array(z.string()),
+  recomendacionesFamilias: z.array(z.string()),
+});
+export type Seguimiento = z.infer<typeof seguimientoSchema>;
+
 export const duaSchema = z.object({
   titulo: z.string(),
   grado: z.number(),
@@ -107,6 +143,7 @@ export const outputSchemas = {
   planeacion: planeacionSchema,
   taller: tallerSchema,
   rubrica: rubricaSchema,
+  seguimiento: seguimientoSchema,
   dua: duaSchema,
 } as const;
 
@@ -116,6 +153,7 @@ export type GenerateResponse =
   | { tipoRecurso: "planeacion"; contenido: Planeacion }
   | { tipoRecurso: "taller"; contenido: Taller }
   | { tipoRecurso: "rubrica"; contenido: Rubrica }
+  | { tipoRecurso: "seguimiento"; contenido: Seguimiento }
   | { tipoRecurso: "dua"; contenido: Dua };
 
 export const uuidParamSchema = z.string().uuid("Identificador inválido");
@@ -125,8 +163,8 @@ export type ExportFormat = z.infer<typeof exportFormatSchema>;
 
 export const resourceListQuerySchema = z.object({
   tipoRecurso: z.enum(TIPOS_RECURSO).optional(),
-  grado: z.coerce.number().int().min(1).max(5).optional(),
-  area: z.enum(AREAS).optional(),
+  grado: z.coerce.number().int().min(MIN_GRADE).max(MAX_GRADE).optional(),
+  area: z.enum(ALL_AREAS).optional(),
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(12),
@@ -146,7 +184,7 @@ export const updateResourceSchema = z
 export const directExportSchema = z.object({
   tipoRecurso: z.enum(TIPOS_RECURSO),
   contenido: z.unknown(),
-  grado: z.coerce.number().int().min(1).max(5),
+  grado: z.coerce.number().int().min(MIN_GRADE).max(MAX_GRADE),
   area: z.string().trim().min(1).max(100),
   tema: z.string().trim().min(1).max(200),
   format: exportFormatSchema,
@@ -155,6 +193,6 @@ export const directExportSchema = z.object({
 export const profileUpdateSchema = z.object({
   full_name: z.string().trim().min(2, "El nombre debe tener al menos 2 caracteres").max(150),
   institution: z.string().trim().max(150).nullable().optional(),
-  default_grade: z.number().int().min(1).max(5).nullable().optional(),
+  default_grade: z.number().int().min(MIN_GRADE).max(MAX_GRADE).nullable().optional(),
 });
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
