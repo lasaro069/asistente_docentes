@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Sparkles } from "lucide-react";
 import { AREAS, type TipoRecurso } from "@/schemas/pedagogicalSchemas";
@@ -11,18 +12,14 @@ interface GeneratorFormProps {
   onSubmit: (input: GenerateInput) => void;
 }
 
-const RESOURCE_OPTIONS: Array<{
-  value: TipoRecurso;
+type MaterialResourceType = Exclude<TipoRecurso, "planeacion">;
+
+const MATERIAL_OPTIONS: Array<{
+  value: MaterialResourceType;
   label: string;
   hint: string;
   cta: string;
 }> = [
-  {
-    value: "planeacion",
-    label: "Planeación de clase",
-    hint: "5 fases (Exploración a Valoración), DBA y DUA",
-    cta: "Generar planeación",
-  },
   {
     value: "taller",
     label: "Taller / Guía",
@@ -47,7 +44,7 @@ const inputClass =
   "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:opacity-60";
 
 export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorFormProps) {
-  const [tipoRecurso, setTipoRecurso] = useState<TipoRecurso>("planeacion");
+  const [tipoRecurso, setTipoRecurso] = useState<MaterialResourceType>("taller");
   const [grado, setGrado] = useState<number>(defaultGrade ?? 3);
   const gradeTouched = useRef(false);
   const [area, setArea] = useState<(typeof AREAS)[number]>(AREAS[0]);
@@ -64,7 +61,7 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
   }, [defaultGrade]);
 
   const activeOption =
-    RESOURCE_OPTIONS.find((opt) => opt.value === tipoRecurso) ?? RESOURCE_OPTIONS[0];
+    MATERIAL_OPTIONS.find((opt) => opt.value === tipoRecurso) ?? MATERIAL_OPTIONS[0];
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,10 +82,25 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
       onSubmit={handleSubmit}
       className="no-print space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
     >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 className="text-lg font-bold text-slate-900">Materiales de aula</h2>
+          <p className="text-xs text-slate-600">
+            Crea talleres imprimibles, rúbricas SIEE o adaptaciones DUA / PIAR para una clase.
+          </p>
+        </div>
+        <Link
+          href="/planeadores"
+          className="text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
+        >
+          ¿Buscas una planeación diaria, semanal, mensual o anual? Ir a Planeadores →
+        </Link>
+      </div>
+
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-slate-700">Tipo de recurso</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {RESOURCE_OPTIONS.map((option) => {
+        <legend className="text-sm font-medium text-slate-700">Tipo de material</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {MATERIAL_OPTIONS.map((option) => {
             const selected = tipoRecurso === option.value;
             return (
               <button
@@ -103,7 +115,7 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
                 }`}
               >
                 <div className="text-sm font-semibold text-slate-900">{option.label}</div>
-                <div className="text-xs text-slate-600">{option.hint}</div>
+                <div className="mt-0.5 text-xs text-slate-600">{option.hint}</div>
               </button>
             );
           })}
@@ -124,7 +136,7 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
           >
             {[1, 2, 3, 4, 5].map((g) => (
               <option key={g} value={g}>
-                {g}.°
+                {g}.° de primaria
               </option>
             ))}
           </select>
@@ -171,7 +183,7 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
           className={`${inputClass} mt-1`}
           value={duracionMinutos}
           disabled={loading}
-          onChange={(e) => setDuracionMinutos(Number(e.target.value))}
+          onChange={(e) => setDuracionMinutos(Number(e.target.value) || 60)}
         />
       </label>
 

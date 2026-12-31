@@ -10,7 +10,7 @@ interface AppHeaderProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "Generar", icon: Sparkles },
+  { href: "/", label: "Materiales de aula", icon: Sparkles },
   { href: "/planeadores", label: "Planeadores", icon: CalendarRange },
   { href: "/recursos", label: "Mis recursos", icon: FolderOpen },
   { href: "/perfil", label: "Mi perfil", icon: UserCircle },

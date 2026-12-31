@@ -31,7 +31,7 @@ export default function PlaneadoresPage() {
   const [grado, setGrado] = useState<number>(1);
   const gradeTouched = useRef(false);
   const [area, setArea] = useState<(typeof AREAS)[number]>("Lenguaje");
-  const [scope, setScope] = useState<PlannerScope>("anual");
+  const [scope, setScope] = useState<PlannerScope>("diario");
   const [calendarConfig, setCalendarConfig] = useState<AcademicCalendarConfig>(() =>
     createDefaultCalendarConfig(2026, 3, 5),
   );
