@@ -8,6 +8,7 @@ import { getBrowserSupabase } from "@/lib/supabase";
 export function useAuthSession() {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [isRecovery, setIsRecovery] = useState(false);
 
   useEffect(() => {
     const supabase = getBrowserSupabase();
@@ -15,8 +16,13 @@ export function useAuthSession() {
       Promise.resolve().then(() => setAuthReady(true));
       return;
     }
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
+      if (event === "PASSWORD_RECOVERY") {
+        setIsRecovery(true);
+      } else if (event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        setIsRecovery(false);
+      }
       setAuthReady(true);
     });
     return () => data.subscription.unsubscribe();
@@ -29,6 +35,7 @@ export function useAuthSession() {
   return {
     session,
     authReady,
+    isRecovery,
     signOut,
   };
 }

@@ -17,12 +17,18 @@ function translateAuthError(message: string): string {
   if (lower.includes("password should be at least")) {
     return "La contraseña debe tener al menos 8 caracteres.";
   }
+  if (lower.includes("rate limit") || lower.includes("security purposes")) {
+    return "Espera unos segundos antes de solicitar otro correo de recuperación.";
+  }
+  if (lower.includes("invalid")) {
+    return "Verifica que el correo electrónico sea válido.";
+  }
   return "No se pudo completar la autenticación. Inténtalo de nuevo.";
 }
 
-/** Formulario de inicio de sesión / registro con correo y contraseña (Supabase Auth). */
+/** Formulario de inicio de sesión, registro y recuperación de contraseña (Supabase Auth). */
 export function AuthPanel() {
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,6 +47,26 @@ export function AuthPanel() {
     setBusy(true);
     setMessage(null);
     setIsSuccess(false);
+
+    if (mode === "reset") {
+      const redirectTo =
+        typeof window !== "undefined"
+          ? `${window.location.origin}/restablecer-contrasena`
+          : undefined;
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo,
+      });
+      setBusy(false);
+      if (error) {
+        setMessage(translateAuthError(error.message));
+      } else {
+        setIsSuccess(true);
+        setMessage(
+          "Si existe una cuenta asociada a este correo, te enviamos un enlace de recuperación. Revisa tu bandeja de entrada y la carpeta de spam.",
+        );
+      }
+      return;
+    }
 
     const trimmedName = fullName.trim();
     const { data, error } =
@@ -62,10 +88,23 @@ export function AuthPanel() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <form
+      onSubmit={onSubmit}
+      className="mx-auto w-full max-w-md space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+    >
       <h2 className="text-lg font-semibold text-slate-900">
-        {mode === "login" ? "Iniciar sesión" : "Crear cuenta docente"}
+        {mode === "login"
+          ? "Iniciar sesión"
+          : mode === "signup"
+            ? "Crear cuenta docente"
+            : "Recuperar contraseña"}
       </h2>
+
+      {mode === "reset" && (
+        <p className="text-xs text-slate-600">
+          Ingresa tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.
+        </p>
+      )}
 
       {mode === "signup" && (
         <label className="block text-sm font-medium text-slate-800">
@@ -95,43 +134,104 @@ export function AuthPanel() {
           className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
         />
       </label>
-      <label className="block text-sm font-medium text-slate-800">
-        Contraseña (mínimo 8 caracteres)
-        <input
-          aria-describedby={message ? "auth-message" : undefined}
-          type="password"
-          required
-          minLength={8}
-          autoComplete={mode === "login" ? "current-password" : "new-password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
-        />
-      </label>
 
-      {message && (
-        <p id="auth-message" role={isSuccess ? "status" : "alert"} className={`text-sm ${isSuccess ? "text-emerald-700" : "text-red-600"}`}>{message}</p>
+      {mode !== "reset" && (
+        <label className="block text-sm font-medium text-slate-800">
+          Contraseña (mínimo 8 caracteres)
+          <input
+            aria-describedby={message ? "auth-message" : undefined}
+            type="password"
+            required
+            minLength={8}
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+          />
+        </label>
       )}
 
-      <div className="flex items-center gap-3">
+      {message && (
+        <p
+          id="auth-message"
+          role={isSuccess ? "status" : "alert"}
+          className={`text-sm ${isSuccess ? "text-emerald-700" : "text-red-600"}`}
+        >
+          {message}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3 pt-1">
         <button
           type="submit"
           disabled={busy}
           className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
         >
-          {busy ? "Procesando…" : mode === "login" ? "Entrar" : "Registrarme"}
+          {busy
+            ? mode === "reset"
+              ? "Enviando…"
+              : "Procesando…"
+            : mode === "login"
+              ? "Entrar"
+              : mode === "signup"
+                ? "Registrarme"
+                : "Enviar enlace de recuperación"}
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMessage(null);
-            setIsSuccess(false);
-            setMode(mode === "login" ? "signup" : "login");
-          }}
-          className="text-sm text-indigo-600 underline"
-        >
-          {mode === "login" ? "Crear cuenta" : "Ya tengo cuenta"}
-        </button>
+
+        {mode === "login" && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setMessage(null);
+                setIsSuccess(false);
+                setMode("signup");
+              }}
+              className="text-sm text-indigo-600 underline"
+            >
+              Crear cuenta
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMessage(null);
+                setIsSuccess(false);
+                setMode("reset");
+              }}
+              className="text-sm text-slate-600 underline hover:text-indigo-600"
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          </>
+        )}
+
+        {mode === "signup" && (
+          <button
+            type="button"
+            onClick={() => {
+              setMessage(null);
+              setIsSuccess(false);
+              setMode("login");
+            }}
+            className="text-sm text-indigo-600 underline"
+          >
+            Ya tengo cuenta
+          </button>
+        )}
+
+        {mode === "reset" && (
+          <button
+            type="button"
+            onClick={() => {
+              setMessage(null);
+              setIsSuccess(false);
+              setMode("login");
+            }}
+            className="text-sm text-indigo-600 underline"
+          >
+            Volver a iniciar sesión
+          </button>
+        )}
       </div>
     </form>
   );
