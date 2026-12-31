@@ -27,7 +27,7 @@ export default function Home() {
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((profile) => {
-        if (!cancelled && profile?.default_grade) {
+        if (!cancelled && typeof profile?.default_grade === "number") {
           setDefaultGrade(profile.default_grade);
         }
       })
@@ -70,6 +70,7 @@ export default function Home() {
             resource={resource}
             resourceId={resource.id}
             saved={resource.saved}
+            saveWarning={resource.saveWarning}
             meta={resource.meta}
           />
         </div>

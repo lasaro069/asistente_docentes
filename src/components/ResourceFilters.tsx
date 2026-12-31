@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import { GRADE_OPTIONS, PRESCHOOL_AREAS } from "@/lib/grades";
 import { ALL_RESOURCE_TYPES, type AnyResourceType } from "@/schemas/allResources";
 import { AREAS } from "@/schemas/pedagogicalSchemas";
 
@@ -19,8 +20,9 @@ interface ResourceFiltersProps {
 
 const TIPO_LABELS: Record<AnyResourceType, string> = {
   planeacion: "Planeación",
-  taller: "Taller / Guía",
-  rubrica: "Rúbrica",
+  taller: "Taller / Experiencia",
+  rubrica: "Rúbrica SIEE",
+  seguimiento: "Seguimiento al desarrollo",
   dua: "DUA / PIAR",
   planeador_diario: "Planeador diario",
   planeador_semanal: "Planeador semanal",
@@ -63,27 +65,45 @@ export function ResourceFilters({ values, onChange, onReset }: ResourceFiltersPr
             onChange={(e) => onChange({ ...values, grado: e.target.value })}
           >
             <option value="">Todos</option>
-            {[1, 2, 3, 4, 5].map((g) => (
-              <option key={g} value={String(g)}>
-                {g}.° de primaria
-              </option>
-            ))}
+            <optgroup label="Preescolar">
+              {GRADE_OPTIONS.filter((g) => g.level === "preescolar").map((g) => (
+                <option key={g.value} value={String(g.value)}>
+                  {g.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Primaria">
+              {GRADE_OPTIONS.filter((g) => g.level === "primaria").map((g) => (
+                <option key={g.value} value={String(g.value)}>
+                  {g.label}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>
 
         <label className="block text-xs font-medium text-slate-600">
-          Área
+          Área / Enfoque
           <select
             className={`${selectClass} mt-1`}
             value={values.area}
             onChange={(e) => onChange({ ...values, area: e.target.value })}
           >
             <option value="">Todas</option>
-            {AREAS.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
+            <optgroup label="Preescolar (Actividades rectoras)">
+              {PRESCHOOL_AREAS.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Primaria (Áreas)">
+              {AREAS.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>
 

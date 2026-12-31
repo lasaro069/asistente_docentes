@@ -8,6 +8,7 @@ import {
   type ProjectedWeek,
 } from "@/lib/academicCalendar";
 import { AppError } from "@/lib/errors";
+import { formatGradeLabel, isPreschoolGrade } from "@/lib/grades";
 import {
   plannerOutputSchemas,
   scopeToPlannerResourceType,
@@ -25,6 +26,15 @@ Reglas:
 - Respeta estrictamente las semanas lectivas, fechas, periodos y recesos descontados indicados en el prompt.
 - Prioriza materiales reciclables o de bajo costo accesibles en contextos escolares colombianos.
 - No inventes códigos de DBA que no correspondan al área/grado: describe los aprendizajes con fidelidad pedagógica.
+- Devuelve únicamente JSON válido que cumpla el esquema solicitado.`;
+
+const PRESCHOOL_PLANNER_SYSTEM_PROMPT = `Eres un asesor pedagógico experto en Educación Inicial y Preescolar en Colombia (Prejardín, Jardín y Transición).
+Alineas todo planeador con los referentes oficiales del MEN: Decreto 2247 de 1997, Ley 1804 de 2016 (De Cero a Siempre), Decreto 1411 de 2022, Bases Curriculares para la Educación Inicial y Preescolar (momentos: Indagar, Proyectar, Vivir la experiencia y Valorar el proceso), Serie de Orientaciones Pedagógicas (Docs. 20 al 25: juego, arte, literatura y exploración del medio), DBA de Transición y Decreto 1421 (DUA / PIAR).
+Reglas:
+- Responde siempre en español de Colombia, con lenguaje lúdico, cálido, sensorial y apropiado para primera infancia.
+- En Preescolar NO se trabaja por asignaturas ni se usa escala numérica o Decreto 1290 (Superior/Alto/Básico/Bajo). La valoración es cualitativa y descriptiva del desarrollo integral (Documento 25 MEN).
+- Respeta estrictamente las semanas lectivas, fechas, periodos y recesos descontados indicados en el prompt.
+- Prioriza materiales reciclables, naturales y seguros para niños pequeños.
 - Devuelve únicamente JSON válido que cumpla el esquema solicitado.`;
 
 const str = { type: SchemaType.STRING } as const;
@@ -90,6 +100,43 @@ const rubricaBodySchema = obj({
       bajo: str,
     }),
   },
+});
+
+const seguimientoBodySchema = obj({
+  titulo: str,
+  grado: num,
+  area: str,
+  propositoEducacionInicial: str,
+  actividadRectora: str,
+  indicadoresDesarrollo: {
+    type: SchemaType.ARRAY,
+    items: obj({
+      dimension: str,
+      aspectoObservar: str,
+      enProceso: str,
+      consolidado: str,
+      evidenciaObservacion: str,
+    }),
+  },
+  guiaRegistroAnecdotico: strArray,
+  recomendacionesFamilias: strArray,
+});
+
+const diarioPreschoolResponseSchema = obj({
+  titulo: str,
+  grado: num,
+  area: str,
+  fecha: str,
+  duracionMinutos: num,
+  tema: str,
+  matrizArticulacionMEN: obj({
+    ebc: str,
+    dba: str,
+    evidenciaDba: str,
+    mallaDidactica: str,
+  }),
+  planeacion: planeacionBodySchema,
+  seguimientoDesarrollo: seguimientoBodySchema,
 });
 
 const plannerResponseSchemas: Record<PlannerScope, ResponseSchema> = {
@@ -328,18 +375,31 @@ function buildPlannerPrompt(
   projection: ProjectedCalendar,
   ctx: ResolvedScopeContext,
 ): string {
-  const cicloEbc = input.grado <= 3 ? "Ciclo 1.° a 3.°" : "Ciclo 4.° a 5.°";
+  const preschool = isPreschoolGrade(input.grado);
+  const gradeLabel = formatGradeLabel(input.grado);
+  const cicloEbc = preschool
+    ? input.grado === 0
+      ? "Educación Inicial · Transición (Bases Curriculares + DBA de Transición)"
+      : `Educación Inicial · ${gradeLabel} (Bases Curriculares + Docs. 20-25 MEN)`
+    : input.grado <= 3
+      ? "Ciclo 1.° a 3.°"
+      : "Ciclo 4.° a 5.°";
+
   const common = [
-    `Grado: ${input.grado}.° de primaria (${cicloEbc}).`,
-    `Área: ${input.area}.`,
+    `Grado: ${gradeLabel} (${cicloEbc}, valor numérico del campo grado: ${input.grado}).`,
+    preschool
+      ? `Actividad rectora / Enfoque: ${input.area}.`
+      : `Área: ${input.area}.`,
     `Año lectivo: ${projection.config.academicYear}.`,
     `Intensidad horaria semanal: ${projection.config.weeklyHours} horas.`,
     `Recesos descontados del calendario escolar: ${ctx.calendario.recessSummary.join("; ") || "ninguno"}.`,
     input.temaEnfoque
-      ? `Tema o enfoque curricular solicitado por el docente: ${input.temaEnfoque}.`
-      : "Selecciona un tema o progresión curricular clave acorde al grado y área según los DBA y Mallas de Aprendizaje.",
+      ? `Tema, proyecto o experiencia central solicitada: ${input.temaEnfoque}.`
+      : preschool
+        ? "Propón un proyecto lúdico o experiencia pedagógica significativa acorde a la edad y actividad rectora."
+        : "Selecciona un tema o progresión curricular clave acorde al grado y área según los DBA y Mallas de Aprendizaje.",
     input.materialReciclable
-      ? "Prioriza materiales reciclables o de bajo costo."
+      ? "Prioriza materiales reciclables, naturales o de bajo costo."
       : "Puedes incluir materiales convencionales de aula.",
     input.incluirAdaptacionDUA
       ? "Incluye adaptaciones DUA detalladas y ajustes razonables PIAR."
@@ -347,11 +407,16 @@ function buildPlannerPrompt(
     input.contextoAdicional
       ? `Contexto adicional del docente: ${input.contextoAdicional}`
       : "",
+    preschool
+      ? "IMPORTANTE PARA PREESCOLAR: Adapta los campos del esquema así: en 'factoresEbc' o 'ebcCiclo' describe los 3 propósitos de la educación inicial y dimensiones del desarrollo; en 'dba'/'dbaAnuales' usa DBA de Transición (si es Transición) o hitos del desarrollo integral; en 'enfasisMalla'/'mallaDidactica' indica la actividad rectora y los momentos Indagar/Proyectar/Vivir/Valorar; en 'criterioEvaluacionSIEE'/'evaluacionFormativaSemanal' describe valoración cualitativa del desarrollo (Doc. 25, sin notas ni Decreto 1290)."
+      : "",
   ].filter(Boolean);
 
   if (input.scope === "diario") {
     return [
-      "Genera un PLANEADOR DIARIO completo (matriz de articulación MEN + planeación de 5 fases + rúbrica SIEE).",
+      preschool
+        ? "Genera un PLANEADOR DIARIO de Educación Inicial (matriz MEN de Bases Curriculares/Actividades Rectoras + secuencia de 5 momentos/fases + seguimiento cualitativo al desarrollo Doc. 25)."
+        : "Genera un PLANEADOR DIARIO completo (matriz de articulación MEN + planeación de 5 fases + rúbrica SIEE).",
       ...common,
       `Fecha de la sesión: ${input.selectedDate}.`,
       `Duración de la sesión: ${input.duracionMinutos} minutos.`,
@@ -438,7 +503,7 @@ function normalizePlannerResult(
     };
     const tema = typeof raw.tema === "string" && raw.tema.trim().length >= 3
       ? raw.tema.trim()
-      : input.temaEnfoque?.trim() || `${input.area} ${input.grado}.° (${input.selectedDate})`;
+      : input.temaEnfoque?.trim() || `${input.area} · ${formatGradeLabel(input.grado)} (${input.selectedDate})`;
     return {
       tipoRecurso,
       contenido: normalized,
@@ -462,7 +527,7 @@ function normalizePlannerResult(
     };
     const unidad = typeof raw.unidad === "string" && raw.unidad.trim().length >= 3
       ? raw.unidad.trim()
-      : input.temaEnfoque?.trim() || `${input.area} ${input.grado}.°`;
+      : input.temaEnfoque?.trim() || `${input.area} · ${formatGradeLabel(input.grado)}`;
     return {
       tipoRecurso,
       contenido: normalized,
@@ -486,7 +551,7 @@ function normalizePlannerResult(
       calendario: ctx.calendario,
     };
     const monthLabel = month?.monthName ?? input.selectedMonth;
-    const focus = input.temaEnfoque?.trim() || `${input.area} ${input.grado}.°`;
+    const focus = input.temaEnfoque?.trim() || `${input.area} · ${formatGradeLabel(input.grado)}`;
     return {
       tipoRecurso,
       contenido: normalized,
@@ -510,7 +575,7 @@ function normalizePlannerResult(
   return {
     tipoRecurso,
     contenido: normalized,
-    topic: `Anual ${projection.config.academicYear} · ${input.area} ${input.grado}.°${focus}`.slice(0, 200),
+    topic: `Anual ${projection.config.academicYear} · ${input.area} · ${formatGradeLabel(input.grado)}${focus}`.slice(0, 200),
   };
 }
 
@@ -520,13 +585,27 @@ export async function generateCurricularPlanner(
 ): Promise<PlannerGenerateResponse & { topic: string }> {
   const projection = projectAcademicCalendar(input.calendarConfig);
   const ctx = resolveScopeContext(input, projection);
+  const preschool = isPreschoolGrade(input.grado);
+  const responseSchema =
+    preschool && input.scope === "diario"
+      ? diarioPreschoolResponseSchema
+      : plannerResponseSchemas[input.scope];
 
   const model = getVertex().getGenerativeModel({
     model: MODEL_NAME,
-    systemInstruction: { role: "system", parts: [{ text: PLANNER_SYSTEM_PROMPT }] },
+    systemInstruction: {
+      role: "system",
+      parts: [
+        {
+          text: preschool
+            ? PRESCHOOL_PLANNER_SYSTEM_PROMPT
+            : PLANNER_SYSTEM_PROMPT,
+        },
+      ],
+    },
     generationConfig: {
       responseMimeType: "application/json",
-      responseSchema: plannerResponseSchemas[input.scope],
+      responseSchema,
       temperature: 0.6,
       maxOutputTokens: 8192,
     },

@@ -1,6 +1,8 @@
 import { CalendarCheck2, CheckCircle2, Layers, Recycle, Umbrella } from "lucide-react";
 import { PlaneacionViewer } from "@/components/PlaneacionViewer";
 import { RubricaViewer } from "@/components/RubricaViewer";
+import { SeguimientoViewer } from "@/components/SeguimientoViewer";
+import { formatGradeLabel, isPreschoolGrade } from "@/lib/grades";
 import type {
   PlaneadorAnual,
   PlaneadorDiario,
@@ -72,6 +74,7 @@ function DuaBlock({
 }
 
 function DiarioView({ data }: { data: PlaneadorDiario }) {
+  const preschool = isPreschoolGrade(data.grado);
   return (
     <article className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <header className="space-y-2">
@@ -80,7 +83,7 @@ function DiarioView({ data }: { data: PlaneadorDiario }) {
         </span>
         <h2 className="text-2xl font-bold text-slate-900">{data.titulo}</h2>
         <p className="text-sm text-slate-600">
-          {data.area} · {data.grado}.° de primaria · {data.fecha} · {data.duracionMinutos} min
+          {data.area} · {formatGradeLabel(data.grado)} · {data.fecha} · {data.duracionMinutos} min
         </p>
       </header>
 
@@ -92,26 +95,35 @@ function DiarioView({ data }: { data: PlaneadorDiario }) {
         </h3>
         <dl className="mt-3 grid gap-3 text-xs sm:grid-cols-2">
           <div className="rounded bg-white p-3 ring-1 ring-slate-200">
-            <dt className="font-semibold text-indigo-700">EBC</dt>
+            <dt className="font-semibold text-indigo-700">
+              {preschool ? "Bases Curriculares" : "EBC"}
+            </dt>
             <dd className="mt-1 text-slate-700">{data.matrizArticulacionMEN.ebc}</dd>
           </div>
           <div className="rounded bg-white p-3 ring-1 ring-slate-200">
-            <dt className="font-semibold text-indigo-700">DBA</dt>
+            <dt className="font-semibold text-indigo-700">
+              {preschool ? "DBA Transición / Desarrollo" : "DBA"}
+            </dt>
             <dd className="mt-1 text-slate-700">{data.matrizArticulacionMEN.dba}</dd>
           </div>
           <div className="rounded bg-white p-3 ring-1 ring-slate-200">
-            <dt className="font-semibold text-indigo-700">Evidencia del DBA</dt>
+            <dt className="font-semibold text-indigo-700">Evidencia observable</dt>
             <dd className="mt-1 text-slate-700">{data.matrizArticulacionMEN.evidenciaDba}</dd>
           </div>
           <div className="rounded bg-white p-3 ring-1 ring-slate-200">
-            <dt className="font-semibold text-indigo-700">Malla de Aprendizaje</dt>
+            <dt className="font-semibold text-indigo-700">
+              {preschool ? "Actividad rectora / Momentos" : "Malla de Aprendizaje"}
+            </dt>
             <dd className="mt-1 text-slate-700">{data.matrizArticulacionMEN.mallaDidactica}</dd>
           </div>
         </dl>
       </section>
 
       <PlaneacionViewer planeacion={data.planeacion} />
-      <RubricaViewer rubrica={data.rubricaSIEE} />
+      {data.rubricaSIEE && <RubricaViewer rubrica={data.rubricaSIEE} />}
+      {data.seguimientoDesarrollo && (
+        <SeguimientoViewer seguimiento={data.seguimientoDesarrollo} />
+      )}
     </article>
   );
 }
@@ -125,7 +137,7 @@ function SemanalView({ data }: { data: PlaneadorSemanal }) {
         </span>
         <h2 className="text-2xl font-bold text-slate-900">{data.titulo}</h2>
         <p className="text-sm text-slate-600">
-          {data.area} · {data.grado}.° de primaria · {data.rangoFechas} · {data.horasSemanales} h/sem
+          {data.area} · {formatGradeLabel(data.grado)} · {data.rangoFechas} · {data.horasSemanales} h/sem
         </p>
       </header>
 
@@ -214,7 +226,7 @@ function MensualView({ data }: { data: PlaneadorMensual }) {
         </span>
         <h2 className="text-2xl font-bold text-slate-900">{data.titulo}</h2>
         <p className="text-sm text-slate-600">
-          {data.area} · {data.grado}.° de primaria · {data.semanasLectivasMes} sem. lectivas ({data.horasMes} h)
+          {data.area} · {formatGradeLabel(data.grado)} · {data.semanasLectivasMes} sem. lectivas ({data.horasMes} h)
         </p>
       </header>
 
@@ -313,7 +325,7 @@ function AnualView({ data }: { data: PlaneadorAnual }) {
         </div>
         <h2 className="text-2xl font-bold text-slate-900">{data.titulo}</h2>
         <p className="text-sm text-slate-600">
-          {data.area} · {data.grado}.° de primaria · {data.intensidadHorariaSemanal} h/semana
+          {data.area} · {formatGradeLabel(data.grado)} · {data.intensidadHorariaSemanal} h/semana
         </p>
       </header>
 

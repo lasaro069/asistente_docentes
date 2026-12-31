@@ -1,3 +1,4 @@
+import { formatGradeLabel } from "@/lib/grades";
 import type { Rubrica } from "@/schemas/pedagogicalSchemas";
 
 export function RubricaViewer({ rubrica }: { rubrica: Rubrica }) {
@@ -9,7 +10,7 @@ export function RubricaViewer({ rubrica }: { rubrica: Rubrica }) {
         </span>
         <h2 className="text-2xl font-bold text-slate-900">{rubrica.titulo}</h2>
         <p className="text-sm text-slate-600">
-          {rubrica.area} · {rubrica.grado}.° de primaria
+          {rubrica.area} · {formatGradeLabel(rubrica.grado)}
         </p>
       </header>
 

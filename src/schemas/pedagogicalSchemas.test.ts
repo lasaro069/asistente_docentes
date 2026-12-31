@@ -16,7 +16,7 @@ describe("pedagogicalSchemas", () => {
     expect(AREAS).toContain("Ética y Valores");
   });
 
-  it("valida rangos de grado (1 a 5) y duración en generateRequestSchema", () => {
+  it("valida rangos de grado (-2 a 5, incluyendo Preescolar) y duración en generateRequestSchema", () => {
     const valid = generateRequestSchema.safeParse({
       tipoRecurso: "taller",
       grado: 3,
@@ -28,6 +28,24 @@ describe("pedagogicalSchemas", () => {
 
     expect(
       generateRequestSchema.safeParse({
+        tipoRecurso: "seguimiento",
+        grado: 0,
+        area: "El juego",
+        tema: "Juego simbólico de roles",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      generateRequestSchema.safeParse({
+        tipoRecurso: "taller",
+        grado: -2,
+        area: "El arte",
+        tema: "Pintura dactilar con pigmentos naturales",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      generateRequestSchema.safeParse({
         grado: 6,
         area: "Matemáticas",
         tema: "Fracciones",
@@ -36,9 +54,9 @@ describe("pedagogicalSchemas", () => {
 
     expect(
       generateRequestSchema.safeParse({
-        grado: 0,
-        area: "Matemáticas",
-        tema: "Fracciones",
+        grado: -3,
+        area: "El juego",
+        tema: "Rondas",
       }).success,
     ).toBe(false);
   });
@@ -123,6 +141,27 @@ describe("pedagogicalSchemas", () => {
         area: "Matemáticas",
         adaptaciones: dua,
         actividadesBajoCosto: [actividad],
+      }).success,
+    ).toBe(true);
+
+    expect(
+      outputSchemas.seguimiento.safeParse({
+        titulo: "Seguimiento al juego simbólico",
+        grado: 0,
+        area: "El juego",
+        propositoEducacionInicial: "Construir identidad en relación con los otros",
+        actividadRectora: "El juego",
+        indicadoresDesarrollo: [
+          {
+            dimension: "Socioafectiva",
+            aspectoObservar: "Interacción y turnos",
+            enProceso: "Participa con acompañamiento del adulto",
+            consolidado: "Propone acuerdos y respeta turnos",
+            evidenciaObservacion: "Comparte materiales en el rincón de roles",
+          },
+        ],
+        guiaRegistroAnecdotico: ["Anotar expresiones orales espontáneas"],
+        recomendacionesFamilias: ["Jugar en casa a representar oficios"],
       }).success,
     ).toBe(true);
   });

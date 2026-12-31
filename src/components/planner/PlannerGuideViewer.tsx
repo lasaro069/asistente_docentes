@@ -10,6 +10,7 @@ import {
   findCurricularExample,
   mapMonthlyUnitsToProjection,
 } from "@/lib/curriculoCatalog";
+import { formatGradeLabel } from "@/lib/grades";
 import type { PlannerScope } from "@/schemas/plannerSchemas";
 
 interface PlannerGuideViewerProps {
@@ -51,7 +52,7 @@ export function PlannerGuideViewer({
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" aria-hidden="true" />
           <div className="space-y-1">
             <p className="font-semibold">
-              Proyección de estructura curricular — {area} ({grado}.° de primaria)
+              Proyección de estructura curricular — {area} ({formatGradeLabel(grado)})
             </p>
             <p className="text-indigo-900">
               La proyección de calendario escolar ya está calculada arriba con{" "}
@@ -61,7 +62,7 @@ export function PlannerGuideViewer({
               <strong>Generar planeador con IA</strong> en el formulario superior para crear y
               guardar tu planeador personalizado para{" "}
               <strong>
-                {area} · {grado}.° de primaria
+                {area} · {formatGradeLabel(grado)}
               </strong>
               . También puedes consultar el ejemplo curricular precargado en{" "}
               <strong>Grado 1.° · Lenguaje</strong>.

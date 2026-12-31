@@ -1,9 +1,12 @@
 import { z } from "zod";
+import { MAX_GRADE, MIN_GRADE } from "@/lib/grades";
 import {
+  ALL_AREAS,
   AREAS,
   adaptacionDuaSchema,
   planeacionSchema,
   rubricaSchema,
+  seguimientoSchema,
 } from "@/schemas/pedagogicalSchemas";
 
 export const PLANNER_SCOPES = ["diario", "semanal", "mensual", "anual"] as const;
@@ -80,8 +83,8 @@ export const academicCalendarConfigSchema = z.object({
 });
 
 export const plannerFormStateSchema = z.object({
-  grado: z.coerce.number().int().min(1).max(5),
-  area: z.enum(AREAS),
+  grado: z.coerce.number().int().min(MIN_GRADE).max(MAX_GRADE),
+  area: z.enum(ALL_AREAS),
   scope: z.enum(PLANNER_SCOPES),
   selectedMonth: z.string().regex(/^\d{4}-\d{2}$/),
   selectedWeekNumber: z.coerce.number().int().min(1).max(45),
@@ -112,7 +115,7 @@ export type PlannerCalendarMeta = z.infer<typeof plannerCalendarMetaSchema>;
 
 export const planeadorDiarioSchema = z.object({
   titulo: z.string(),
-  grado: z.number().int().min(1).max(5),
+  grado: z.number().int().min(MIN_GRADE).max(MAX_GRADE),
   area: z.string(),
   fecha: z.string(),
   semanaLectiva: z.number().int().min(1).max(45).nullable(),
@@ -126,14 +129,15 @@ export const planeadorDiarioSchema = z.object({
     mallaDidactica: z.string(),
   }),
   planeacion: planeacionSchema,
-  rubricaSIEE: rubricaSchema,
+  rubricaSIEE: rubricaSchema.optional(),
+  seguimientoDesarrollo: seguimientoSchema.optional(),
   calendario: plannerCalendarMetaSchema,
 });
 export type PlaneadorDiario = z.infer<typeof planeadorDiarioSchema>;
 
 export const planeadorSemanalSchema = z.object({
   titulo: z.string(),
-  grado: z.number().int().min(1).max(5),
+  grado: z.number().int().min(MIN_GRADE).max(MAX_GRADE),
   area: z.string(),
   numeroSemanaLectiva: z.number().int().min(1).max(45),
   periodo: z.number().int().min(1).max(4),
@@ -165,7 +169,7 @@ export type PlaneadorSemanal = z.infer<typeof planeadorSemanalSchema>;
 
 export const planeadorMensualSchema = z.object({
   titulo: z.string(),
-  grado: z.number().int().min(1).max(5),
+  grado: z.number().int().min(MIN_GRADE).max(MAX_GRADE),
   area: z.string(),
   mesClave: z.string(),
   mesNombre: z.string(),
@@ -197,7 +201,7 @@ export type PlaneadorMensual = z.infer<typeof planeadorMensualSchema>;
 
 export const planeadorAnualSchema = z.object({
   titulo: z.string(),
-  grado: z.number().int().min(1).max(5),
+  grado: z.number().int().min(MIN_GRADE).max(MAX_GRADE),
   area: z.string(),
   anioLectivo: z.number().int().min(2024).max(2035),
   intensidadHorariaSemanal: z.number().int().min(1).max(10),

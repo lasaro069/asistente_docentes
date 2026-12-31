@@ -3,13 +3,18 @@
 import type { FormEvent } from "react";
 import { Sparkles, Wand2 } from "lucide-react";
 import type { AcademicCalendarConfig, ProjectedCalendar } from "@/lib/academicCalendar";
+import {
+  GRADE_OPTIONS,
+  isPreschoolGrade,
+  PRESCHOOL_AREAS,
+} from "@/lib/grades";
 import { AREAS } from "@/schemas/pedagogicalSchemas";
 import type { PlannerScope } from "@/schemas/plannerSchemas";
 import { CalendarSettingsPanel } from "./CalendarSettingsPanel";
 
 interface PlannerConfigFormProps {
   grado: number;
-  area: (typeof AREAS)[number];
+  area: string;
   scope: PlannerScope;
   selectedMonth: string;
   selectedWeekNumber: number;
@@ -23,7 +28,7 @@ interface PlannerConfigFormProps {
   calendarConfig: AcademicCalendarConfig;
   projection: ProjectedCalendar;
   onChangeGrado: (grado: number) => void;
-  onChangeArea: (area: (typeof AREAS)[number]) => void;
+  onChangeArea: (area: string) => void;
   onChangeScope: (scope: PlannerScope) => void;
   onChangeSelectedMonth: (monthKey: string) => void;
   onChangeSelectedWeekNumber: (weekNumber: number) => void;
@@ -82,6 +87,8 @@ export function PlannerConfigForm({
   onLoadLenguaje1Example,
   onGenerate,
 }: PlannerConfigFormProps) {
+  const preschool = isPreschoolGrade(grado);
+  const availableAreas = preschool ? PRESCHOOL_AREAS : AREAS;
   const instructionalWeeks = projection.weeks.filter(
     (w) => w.kind === "instructional" && w.instructionalWeekNumber !== null,
   );
@@ -126,23 +133,32 @@ export function PlannerConfigForm({
             disabled={loading}
             onChange={(e) => onChangeGrado(Number(e.target.value))}
           >
-            {[1, 2, 3, 4, 5].map((g) => (
-              <option key={g} value={g}>
-                {g}.° de primaria
-              </option>
-            ))}
+            <optgroup label="Educación Inicial / Preescolar">
+              {GRADE_OPTIONS.filter((g) => g.level === "preescolar").map((g) => (
+                <option key={g.value} value={g.value}>
+                  {g.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Básica Primaria">
+              {GRADE_OPTIONS.filter((g) => g.level === "primaria").map((g) => (
+                <option key={g.value} value={g.value}>
+                  {g.label}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>
 
         <label className="block text-sm font-medium text-slate-700">
-          Área
+          {preschool ? "Actividad rectora / Enfoque" : "Área"}
           <select
             className={`${inputClass} mt-1`}
             value={area}
             disabled={loading}
-            onChange={(e) => onChangeArea(e.target.value as (typeof AREAS)[number])}
+            onChange={(e) => onChangeArea(e.target.value)}
           >
-            {AREAS.map((a) => (
+            {availableAreas.map((a) => (
               <option key={a} value={a}>
                 {a}
               </option>
