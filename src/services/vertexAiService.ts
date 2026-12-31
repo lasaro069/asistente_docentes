@@ -183,6 +183,63 @@ function buildUserPrompt(input: GenerateRequest): string {
 
 let vertex: VertexAI | null = null;
 
+export interface ServiceAccountCredentials {
+  client_email: string;
+  private_key: string;
+  [key: string]: unknown;
+}
+
+/** Parsea credenciales de cuenta de servicio GCP desde JSON crudo o Base64. */
+export function parseGcpServiceAccountCredentials(
+  raw: string,
+): ServiceAccountCredentials {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new AppError(
+      "La variable GCP_SERVICE_ACCOUNT_JSON no contiene un JSON de cuenta de servicio válido.",
+      500,
+      "CONFIG_ERROR",
+    );
+  }
+
+  let parsed: unknown;
+  try {
+    const jsonText = trimmed.startsWith("{")
+      ? trimmed
+      : Buffer.from(trimmed, "base64").toString("utf8");
+    parsed = JSON.parse(jsonText);
+  } catch {
+    throw new AppError(
+      "La variable GCP_SERVICE_ACCOUNT_JSON no contiene un JSON de cuenta de servicio válido.",
+      500,
+      "CONFIG_ERROR",
+    );
+  }
+
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    Array.isArray(parsed) ||
+    typeof (parsed as Record<string, unknown>).client_email !== "string" ||
+    !(parsed as Record<string, unknown>).client_email ||
+    typeof (parsed as Record<string, unknown>).private_key !== "string" ||
+    !(parsed as Record<string, unknown>).private_key
+  ) {
+    throw new AppError(
+      "La variable GCP_SERVICE_ACCOUNT_JSON no contiene un JSON de cuenta de servicio válido.",
+      500,
+      "CONFIG_ERROR",
+    );
+  }
+
+  const record = parsed as Record<string, unknown>;
+  return {
+    ...record,
+    client_email: (record.client_email as string).trim(),
+    private_key: (record.private_key as string).replace(/\\n/g, "\n"),
+  };
+}
+
 export function getVertex(): VertexAI {
   const project = process.env.GCP_PROJECT_ID;
   const location = process.env.GCP_LOCATION ?? "global";
@@ -194,10 +251,16 @@ export function getVertex(): VertexAI {
     );
   }
   if (!vertex) {
+    const rawCredentials = process.env.GCP_SERVICE_ACCOUNT_JSON;
+    const credentials = rawCredentials?.trim()
+      ? parseGcpServiceAccountCredentials(rawCredentials)
+      : undefined;
+
     vertex = new VertexAI({
       project,
       location,
       apiEndpoint: location === "global" ? "aiplatform.googleapis.com" : undefined,
+      ...(credentials ? { googleAuthOptions: { credentials } } : {}),
     });
   }
   return vertex;

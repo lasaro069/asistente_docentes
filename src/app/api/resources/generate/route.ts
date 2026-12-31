@@ -6,6 +6,8 @@ import { checkGenerationQuota } from "@/lib/rateLimit";
 import { generateRequestSchema } from "@/schemas/pedagogicalSchemas";
 import { generatePedagogicalResource } from "@/services/vertexAiService";
 
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   try {
     // 1. Autenticación: el usuario se obtiene del token verificado por Supabase, nunca del cuerpo.

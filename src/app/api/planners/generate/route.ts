@@ -6,6 +6,8 @@ import { checkGenerationQuota } from "@/lib/rateLimit";
 import { plannerGenerateRequestSchema } from "@/schemas/plannerSchemas";
 import { generateCurricularPlanner } from "@/services/plannerAiService";
 
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   try {
     const { supabase, user } = await requireAuthenticatedUser(request);
