@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Asistente Pedagógico para Docentes de Primaria (MVP v1.0)
 
-## Getting Started
+Aplicación web Full-Stack para docentes de educación primaria en Colombia (grados 1.° a 5.°), alineada a los **Derechos Básicos de Aprendizaje (DBA)** y **Estándares Básicos de Competencias**.
 
-First, run the development server:
+## Capacidades principales
+
+- **Generación con IA estructurada (Vertex AI):**
+  - Planeaciones de clase en 5 fases (*Exploración, Estructuración, Práctica, Transferencia y Valoración*).
+  - Talleres y guías imprimibles para estudiantes.
+  - Rúbricas de evaluación (*Superior, Alto, Básico, Bajo* — Decreto 1290 / SIEE).
+  - Adaptaciones DUA / PIAR y actividades con material reciclable o de bajo costo.
+- **Biblioteca personal del docente:** historial persistente en PostgreSQL (Supabase) con Row Level Security, filtros por tipo/grado/área, búsqueda por tema, edición controlada y eliminación.
+- **Exportación lista para el aula:** descarga en **PDF**, **DOCX** e impresión directa desde el navegador (`@media print`).
+- **Perfil docente:** nombre completo, institución educativa y grado predeterminado integrados en los encabezados de exportación y en el generador.
+
+## Stack tecnológico
+
+- **Framework:** Next.js 16 (`App Router`, `output: "standalone"`, `cacheComponents: true`), React 19, TypeScript y Tailwind CSS v4.
+- **IA:** Google Vertex AI (`@google-cloud/vertexai`) con `gemini-3.8-flash` (endpoint `global` por defecto) y Structured Outputs.
+- **Validación:** Zod para entradas de API, consultas, perfil y esquemas de salida de la IA.
+- **Base de datos y Auth:** Supabase (PostgreSQL + RLS + Supabase Auth).
+- **Exportación:** `docx`, `jspdf` y `jspdf-autotable`.
+- **Pruebas:** Vitest.
+
+## Configuración local
+
+1. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
+2. **Variables de entorno:** copia `.env.example` a `.env.local` y completa:
+   - `GCP_PROJECT_ID`
+   - `GCP_LOCATION` (recomendado `global` para `gemini-3.8-flash`)
+   - `GOOGLE_APPLICATION_CREDENTIALS` (ruta al JSON de cuenta de servicio con rol `roles/aiplatform.user`)
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+3. **Migraciones en Supabase:** ejecuta en orden los scripts de `supabase/migrations/`:
+   - `001_initial_schema.sql`
+   - `002_auth_profile_trigger.sql`
+4. **Ejecutar en desarrollo:**
+   ```bash
+   npm run dev
+   ```
+
+## Scripts disponibles
+
+- `npm run dev` — Servidor de desarrollo.
+- `npm run lint` — Verificación de ESLint.
+- `npm test` — Suite de pruebas unitarias e integración con Vitest.
+- `npm run build` — Compilación de producción (`standalone`).
+
+## Despliegue en Google Cloud Run
+
+El repositorio incluye `Dockerfile` y `.dockerignore` listos para Cloud Run, además del endpoint `GET /api/health`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker build \
+  --build-arg NEXT_PUBLIC_SUPABASE_URL="https://tu-proyecto.supabase.co" \
+  --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="tu-anon-key" \
+  -t asistente-docentes .
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> **Nota de escalado:** El límite de peticiones (`src/lib/rateLimit.ts`) opera en memoria por instancia. Si despliegas en Cloud Run con múltiples instancias simultáneas (`max-instances > 1`), se recomienda migrarlo a un almacén compartido como Redis o Cloud Memorystore.

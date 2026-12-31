@@ -1,4 +1,4 @@
--- Esquema inicial: Asistente PedagÃ³gico para Docentes de Primaria
+-- Esquema inicial: Asistente Pedagógico para Docentes de Primaria
 create extension if not exists "pgcrypto";
 
 create table if not exists public.profiles (

@@ -1,68 +1,82 @@
 "use client";
 
-import { BookOpen } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
+import { AppHeader } from "@/components/AppHeader";
 import { AuthPanel } from "@/components/AuthPanel";
-import { getBrowserSupabase } from "@/lib/supabase";
 import { ErrorState } from "@/components/ErrorState";
 import { GeneratorForm } from "@/components/GeneratorForm";
 import { LoadingState } from "@/components/LoadingState";
-import { PlaneacionViewer } from "@/components/PlaneacionViewer";
+import { ResourceViewer } from "@/components/ResourceViewer";
+import { useAuthSession } from "@/components/useAuthSession";
 import { useGenerateResource } from "@/components/useGenerateResource";
 
 export default function Home() {
-  const { loading, error, planeacion, generate, reset } = useGenerateResource();
-  const [session, setSession] = useState<Session | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const { session, authReady, accessToken, signOut } = useAuthSession();
+  const { loading, error, resource, activeType, generate, reset } = useGenerateResource();
+  const [defaultGrade, setDefaultGrade] = useState<number | null>(null);
 
   useEffect(() => {
-    const supabase = getBrowserSupabase();
-    if (!supabase) {
-      Promise.resolve().then(() => setAuthReady(true));
+    if (!accessToken) {
+      Promise.resolve().then(() => setDefaultGrade(null));
       return;
     }
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setAuthReady(true);
-    });
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
-  }, []);
+    let cancelled = false;
+    fetch("/api/profile", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((profile) => {
+        if (!cancelled && profile?.default_grade) {
+          setDefaultGrade(profile.default_grade);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken]);
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-10">
-      <header className="flex items-center gap-3">
-        <BookOpen className="h-8 w-8 text-indigo-600" aria-hidden="true" />
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Asistente Pedagógico</h1>
-          <p className="text-sm text-slate-600">
-            Planeaciones de clase para primaria (1.° a 5.°) alineadas a los DBA.
-          </p>
-        </div>
-      </header>
+    <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
+      <AppHeader email={session?.user.email} onSignOut={signOut} />
 
       {!authReady ? null : !session ? (
         <AuthPanel />
       ) : (
-        <>
-          <div className="flex items-center justify-between text-sm text-slate-600">
-            <span>{session.user.email}</span>
-            <button
-              type="button"
-              onClick={() => getBrowserSupabase()?.auth.signOut()}
-              className="text-indigo-600 underline"
-            >
-              Cerrar sesión
-            </button>
-          </div>
-          <GeneratorForm loading={loading} onSubmit={generate} />
-        </>
+        <GeneratorForm
+          loading={loading}
+          defaultGrade={defaultGrade}
+          onSubmit={generate}
+        />
       )}
 
-      {loading && <LoadingState />}
+      {loading && <LoadingState tipoRecurso={activeType} />}
       {error && <ErrorState message={error} onRetry={reset} />}
-      {planeacion && <PlaneacionViewer planeacion={planeacion} />}
+
+      {resource && (
+        <div className="space-y-3">
+          {resource.id && (
+            <div className="no-print flex justify-end">
+              <Link
+                href={`/recursos/${resource.id}`}
+                className="text-sm font-medium text-indigo-600 underline hover:text-indigo-700"
+              >
+                Abrir en detalle / editar →
+              </Link>
+            </div>
+          )}
+          <ResourceViewer
+            resource={{
+              tipoRecurso: resource.tipoRecurso,
+              contenido: resource.contenido,
+            } as Parameters<typeof ResourceViewer>[0]["resource"]}
+            resourceId={resource.id}
+            saved={resource.saved}
+            meta={resource.meta}
+          />
+        </div>
+      )}
     </main>
   );
 }
