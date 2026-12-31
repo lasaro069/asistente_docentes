@@ -70,7 +70,7 @@ describe("POST /api/planners/generate", () => {
     mockGeneratePlanner.mockResolvedValueOnce({
       tipoRecurso: "planeador_anual",
       topic: "Anual 2026 · Lenguaje 1.°",
-      contenido: { titulo: "Planeador Anual" },
+      contenido: { titulo: "Planeador Anual", grado: 1, area: "Lenguaje" },
     });
 
     const req = new Request("http://localhost/api/planners/generate", {
@@ -105,7 +105,7 @@ describe("POST /api/planners/generate", () => {
             select: vi.fn(() => ({
               single: vi.fn(async () => ({
                 data: null,
-                error: { message: 'violates check constraint "pedagogical_resources_resource_type_check"' },
+                error: { code: "23514", message: 'violates check constraint "pedagogical_resources_resource_type_check"' },
               })),
             })),
           })),
@@ -115,7 +115,7 @@ describe("POST /api/planners/generate", () => {
     mockGeneratePlanner.mockResolvedValueOnce({
       tipoRecurso: "planeador_semanal",
       topic: "Sem. 6 · Fracciones",
-      contenido: { titulo: "Planeador Semanal" },
+      contenido: { titulo: "Planeador Semanal", grado: 3, area: "Matemáticas" },
     });
 
     const req = new Request("http://localhost/api/planners/generate", {
@@ -138,6 +138,7 @@ describe("POST /api/planners/generate", () => {
     const json = await res.json();
     expect(json.saved).toBe(false);
     expect(json.id).toBeNull();
-    expect(json.saveWarning).toContain("003_add_planner_resource_types.sql");
+    expect(json.saveWarning).toContain("No se guardó");
+    expect(json.saveWarning).not.toContain("resource_type");
   });
 });

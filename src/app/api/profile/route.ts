@@ -14,7 +14,7 @@ export async function GET(request: Request) {
       .maybeSingle();
 
     if (error) {
-      throw new AppError(`No se pudo cargar el perfil: ${error.message}`, 500, "DB_ERROR");
+      throw new AppError("No se pudo cargar el perfil.", 500, "DB_ERROR");
     }
     if (!data) {
       throw new AppError("Perfil no encontrado.", 404, "NOT_FOUND");
@@ -42,16 +42,15 @@ export async function PATCH(request: Request) {
     const { data, error } = await supabase
       .from("profiles")
       .update({
-        full_name: input.full_name,
-        institution: input.institution || null,
-        default_grade: input.default_grade ?? null,
+        ...input,
+        ...(input.institution === "" ? { institution: null } : {}),
       })
       .eq("id", user.id)
       .select("id, full_name, institution, default_grade, created_at, updated_at")
       .single();
 
     if (error) {
-      throw new AppError(`No se pudo actualizar el perfil: ${error.message}`, 500, "DB_ERROR");
+      throw new AppError("No se pudo actualizar el perfil.", 500, "DB_ERROR");
     }
 
     return NextResponse.json(data);

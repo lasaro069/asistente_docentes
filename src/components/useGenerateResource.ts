@@ -1,7 +1,7 @@
 "use client";
 
+import { useRequestSignal } from "@/components/useRequestSignal";
 import { useCallback, useState } from "react";
-import { getBrowserSupabase } from "@/lib/supabase";
 import type {
   GenerateRequest,
   GenerateResponse,
@@ -40,7 +40,7 @@ interface State {
 }
 
 /** Lógica de generación de recursos pedagógicos: llama al endpoint y expone loading/error. */
-export function useGenerateResource() {
+export function useGenerateResource(token: string) {
   const [state, setState] = useState<State>({
     loading: false,
     error: null,
@@ -48,7 +48,9 @@ export function useGenerateResource() {
     activeType: "planeacion",
   });
 
+  const requestSignal = useRequestSignal();
   const generate = useCallback(async (input: GenerateInput) => {
+    const signal = requestSignal();
     setState({
       loading: true,
       error: null,
@@ -56,17 +58,14 @@ export function useGenerateResource() {
       activeType: input.tipoRecurso,
     });
     try {
-      const { data: sessionData } =
-        (await getBrowserSupabase()?.auth.getSession()) ?? { data: null };
-      const token = sessionData?.session?.access_token;
-      if (!token) throw new Error("Debes iniciar sesión para generar recursos.");
-
       const response = await fetch("/api/resources/generate", {
+        signal,
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(input),
       });
       const data = await response.json().catch(() => null);
+      if (signal.aborted) return;
       if (!response.ok || !data) {
         const details = Array.isArray(data?.details)
           ? ` ${data.details.map((d: { mensaje: string }) => d.mensaje).join(". ")}`
@@ -93,6 +92,7 @@ export function useGenerateResource() {
         } as GeneratedResourceResult,
       });
     } catch (error) {
+      if (signal.aborted) return;
       setState((prev) => ({
         loading: false,
         error: error instanceof Error ? error.message : "Error inesperado de red.",
@@ -100,7 +100,7 @@ export function useGenerateResource() {
         activeType: prev.activeType,
       }));
     }
-  }, []);
+  }, [token, requestSignal]);
 
   const reset = useCallback(
     () =>

@@ -165,6 +165,7 @@ function buildUserPrompt(input: GenerateRequest): string {
     `Genera ${tipoSolicitado}.`,
     `Grado: ${gradeLabel} (valor numérico del campo grado: ${input.grado}).`,
     areaLabel,
+    "Reproduce exactamente el nombre del área en el campo area, incluidas las tildes.",
     `Tema o experiencia central: ${input.tema}.`,
     `Duración de la experiencia/clase: ${input.duracionMinutos} minutos.`,
     input.materialReciclable
@@ -226,10 +227,9 @@ export async function generatePedagogicalResource(
       contents: [{ role: "user", parts: [{ text: buildUserPrompt(input) }] }],
     });
     text = result.response.candidates?.[0]?.content?.parts?.[0]?.text;
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : "error desconocido";
+  } catch {
     throw new AppError(
-      `No fue posible contactar el servicio de IA: ${detail}`,
+      "No fue posible contactar el servicio de IA.",
       502,
       "AI_UNAVAILABLE",
     );

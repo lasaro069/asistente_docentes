@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_GRADE, MIN_GRADE, PRESCHOOL_AREAS } from "@/lib/grades";
+import { MAX_GRADE, MIN_GRADE, PRESCHOOL_AREAS, isPreschoolGrade } from "@/lib/grades";
 
 export { PRESCHOOL_AREAS };
 
@@ -24,21 +24,39 @@ export const AREAS = [
 
 export const ALL_AREAS = [...AREAS, ...PRESCHOOL_AREAS] as const;
 
+export const gradeSchema = z.union([
+  z.number(),
+  z.string().trim().regex(/^-?\d+$/).transform(Number),
+]).pipe(z.number().int().min(MIN_GRADE).max(MAX_GRADE));
+
+export function areasForGrade(grado: number): readonly string[] {
+  return isPreschoolGrade(grado) ? PRESCHOOL_AREAS : AREAS;
+}
+
+export function assessmentForGrade(grado: number) {
+  return isPreschoolGrade(grado) ? "seguimiento" : "rubrica";
+}
+
+export function matchesGrade(input: { grado: number; area: string }) {
+  return areasForGrade(input.grado).includes(input.area);
+}
+
 /** Payload de entrada del endpoint de generación. */
 export const generateRequestSchema = z.object({
   tipoRecurso: z.enum(TIPOS_RECURSO).default("planeacion"),
-  grado: z.coerce
-    .number()
-    .int()
-    .min(MIN_GRADE, "El grado mínimo es Prejardín")
-    .max(MAX_GRADE, "El grado máximo es 5"),
+  grado: gradeSchema,
   area: z.enum(ALL_AREAS),
   tema: z.string().trim().min(3, "Indica un tema de al menos 3 caracteres").max(200),
   duracionMinutos: z.coerce.number().int().min(15).max(240).default(60),
   contextoAdicional: z.string().trim().max(1000).optional(),
   materialReciclable: z.boolean().default(true),
   incluirAdaptacionDUA: z.boolean().default(true),
-});
+}).refine(matchesGrade, {
+  path: ["area"], message: "El área no corresponde al nivel educativo.",
+}).refine(({ grado, tipoRecurso }) =>
+  !["rubrica", "seguimiento"].includes(tipoRecurso) || tipoRecurso === assessmentForGrade(grado),
+  { path: ["tipoRecurso"], message: "La evaluación no corresponde al nivel educativo." },
+);
 export type GenerateRequest = z.infer<typeof generateRequestSchema>;
 
 const actividadSchema = z.object({
@@ -163,7 +181,7 @@ export type ExportFormat = z.infer<typeof exportFormatSchema>;
 
 export const resourceListQuerySchema = z.object({
   tipoRecurso: z.enum(TIPOS_RECURSO).optional(),
-  grado: z.coerce.number().int().min(MIN_GRADE).max(MAX_GRADE).optional(),
+  grado: gradeSchema.optional(),
   area: z.enum(ALL_AREAS).optional(),
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -173,6 +191,7 @@ export type ResourceListQuery = z.infer<typeof resourceListQuerySchema>;
 
 export const updateResourceSchema = z
   .object({
+    updated_at: z.iso.datetime({ offset: true }),
     topic: z.string().trim().min(3, "El tema debe tener al menos 3 caracteres").max(200).optional(),
     content: z.unknown().optional(),
   })
@@ -184,7 +203,7 @@ export const updateResourceSchema = z
 export const directExportSchema = z.object({
   tipoRecurso: z.enum(TIPOS_RECURSO),
   contenido: z.unknown(),
-  grado: z.coerce.number().int().min(MIN_GRADE).max(MAX_GRADE),
+  grado: gradeSchema,
   area: z.string().trim().min(1).max(100),
   tema: z.string().trim().min(1).max(200),
   format: exportFormatSchema,

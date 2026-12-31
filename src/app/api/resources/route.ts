@@ -26,6 +26,7 @@ export async function GET(request: Request) {
         count: "exact",
       })
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .range(from, to);
 
     if (query.tipoRecurso) dbQuery = dbQuery.eq("resource_type", query.tipoRecurso);
@@ -37,8 +38,11 @@ export async function GET(request: Request) {
     }
 
     const { data, count, error } = await dbQuery;
+    if (error?.code === "PGRST103" && query.page > 1) {
+      throw new AppError("Página fuera del rango disponible.", 416, "PAGE_OUT_OF_RANGE");
+    }
     if (error) {
-      throw new AppError(`No se pudo listar los recursos: ${error.message}`, 500, "DB_ERROR");
+      throw new AppError("No se pudo listar los recursos.", 500, "DB_ERROR");
     }
 
     return NextResponse.json({

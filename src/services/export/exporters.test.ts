@@ -1,3 +1,4 @@
+import { unzipSync, strFromU8 } from "fflate";
 import { describe, expect, it } from "vitest";
 import type { AnyResource } from "@/schemas/allResources";
 import { generateDocxBuffer } from "./docxExporter";
@@ -294,8 +295,45 @@ describe("exportadores PDF y DOCX", () => {
     expect(docx.byteLength).toBeGreaterThan(500);
     expect(docx.subarray(0, 2).toString("ascii")).toBe("PK");
 
+    const xml = strFromU8(unzipSync(docx)["word/document.xml"]);
+    const section = {
+      planeacion: "Identificar medios y cuartos",
+      taller: "Divide el círculo",
+      rubrica: "Identificación",
+      dua: "Apoyo visual",
+      planeador_diario: "Identificar medios",
+      planeador_semanal: "Doblar papel",
+      planeador_mensual: "Álbum de fracciones",
+      planeador_anual: "Cartilla",
+      seguimiento: "Nombra objetos",
+    }[resource.tipoRecurso];
     const pdf = generatePdfBytes(resource, METADATA);
+    const stream = Buffer.from(pdf).toString("latin1");
+    for (const text of [resource.contenido.titulo, METADATA.teacherName, section]) {
+      expect(xml).toContain(text);
+      expect(stream.includes(text), text).toBe(true);
+    }
+    if (resource.tipoRecurso === "rubrica") expect(xml).toContain("<w:tbl>");
     expect(pdf.byteLength).toBeGreaterThan(500);
     expect(Buffer.from(pdf.subarray(0, 4)).toString("ascii")).toBe("%PDF");
+  });
+
+  it("conserva la última actividad de un taller de varias páginas", async () => {
+    const sample = SAMPLES.find((row) => row.tipoRecurso === "taller")!;
+    const taller = {
+      ...sample,
+      contenido: {
+        ...sample.contenido,
+        secciones: Array.from({ length: 60 }, (_, i) => ({
+          titulo: "Bloque " + (i + 1),
+          actividades: [{ enunciado: "Ejercicio número " + (i + 1), tipo: "Práctica" }],
+        })),
+      },
+    };
+    const pdf = Buffer.from(generatePdfBytes(taller, METADATA)).toString("latin1");
+    expect(pdf.match(/\/Type \/Page\b/g)!.length).toBeGreaterThan(1);
+    expect(pdf).toContain("Ejercicio número 60");
+    const docx = await generateDocxBuffer(taller, METADATA);
+    expect(strFromU8(unzipSync(docx)["word/document.xml"])).toContain("Ejercicio número 60");
   });
 });

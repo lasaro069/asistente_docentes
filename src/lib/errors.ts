@@ -32,15 +32,19 @@ export function toErrorResponse(error: unknown, context: string) {
       { status: 400 },
     );
   }
-  if (error instanceof AppError) {
+  if (error instanceof AppError && error.status < 500) {
     return NextResponse.json(
       { error: error.message, code: error.code },
       { status: error.status },
     );
   }
-  console.error(`Error no controlado en ${context}:`, error);
-  return NextResponse.json(
-    { error: "Error interno del servidor.", code: "INTERNAL_ERROR" },
-    { status: 500 },
-  );
+
+  const reference = crypto.randomUUID();
+  const status = error instanceof AppError ? error.status : 500;
+  const code = error instanceof AppError ? error.code : "INTERNAL_ERROR";
+  console.error("Fallo de solicitud", { context, code, status, reference });
+  const message = status === 502
+    ? "La IA no devolvió una respuesta válida. Inténtalo de nuevo."
+    : "No se pudo completar la solicitud. Inténtalo de nuevo.";
+  return NextResponse.json({ error: message, code, reference }, { status });
 }

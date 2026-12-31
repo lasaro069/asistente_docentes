@@ -1,11 +1,11 @@
-# Asistente Pedagógico para Docentes de Primaria (MVP v1.0)
+# Asistente Pedagógico para Docentes de Primaria (hito MVP v1.0)
 
 Aplicación web Full-Stack para docentes de educación inicial, preescolar (Prejardín, Jardín y Transición) y básica primaria en Colombia (grados 1.° a 5.°), alineada a los referentes oficiales del Ministerio de Educación Nacional (**Bases Curriculares**, **DBA**, **Estándares Básicos de Competencias** y **Documentos 20–25**).
 
 ## Capacidades principales
 
 - **Generación con IA estructurada (Vertex AI):**
-  - **Materiales de aula (`/`):** talleres y guías imprimibles (o experiencias lúdicas para preescolar), rúbricas de evaluación (*Superior, Alto, Básico, Bajo* — Decreto 1290 / SIEE en primaria), seguimiento cualitativo al desarrollo integral (Documento 25 MEN en preescolar) y adaptaciones DUA / PIAR con material reciclable o de bajo costo.
+  - **Materiales de aula (`/`):** planeaciones de clase en cinco fases, talleres y guías imprimibles (o experiencias lúdicas para preescolar), rúbricas de evaluación (*Superior, Alto, Básico, Bajo* — Decreto 1290 / SIEE en primaria), seguimiento cualitativo al desarrollo integral (Documento 25 MEN en preescolar) y adaptaciones DUA / PIAR con material reciclable o de bajo costo.
   - **Planeadores curriculares (`/planeadores` y `/api/planners/generate`):** generación diaria, semanal, mensual y anual con proyección de calendario escolar colombiano (40 semanas lectivas, descuento automático de Semana Santa, mitad de año y receso de octubre).
 - **Biblioteca personal del docente:** historial persistente en PostgreSQL (Supabase) con Row Level Security, filtros por tipo/grado/área, búsqueda por tema, edición controlada y eliminación.
 - **Exportación lista para el aula:** descarga en **PDF**, **DOCX** e impresión directa desde el navegador (`@media print`).
@@ -37,6 +37,8 @@ Aplicación web Full-Stack para docentes de educación inicial, preescolar (Prej
    - `002_auth_profile_trigger.sql`
    - `003_add_planner_resource_types.sql`
    - `004_add_preschool_support.sql`
+   - `005_backfill_missing_profiles.sql`
+   - `006_generation_quota.sql`
 4. **Ejecutar en desarrollo:**
    ```bash
    npm run dev
@@ -60,4 +62,14 @@ docker build \
   -t asistente-docentes .
 ```
 
-> **Nota de escalado:** El límite de peticiones (`src/lib/rateLimit.ts`) opera en memoria por instancia. Si despliegas en Cloud Run con múltiples instancias simultáneas (`max-instances > 1`), se recomienda migrarlo a un almacén compartido como Redis o Cloud Memorystore.
+## Versión y operación
+
+La versión técnica es **0.1.0** según package.json y package-lock.json. MVP v1.0 identifica el alcance funcional. El modelo predeterminado es gemini-3.8-flash. VERTEX_AI_MODEL permite elegir el modelo del entorno. Registrar la revisión Git, el modelo efectivo, el digest y la comprobación de firma con la imagen de cada entrega.
+
+Ambos generadores comparten 10 solicitudes por usuario en una ventana móvil de 60 segundos. Por defecto GENERATION_QUOTA_STORE=memory limita por proceso. En instalaciones con varias réplicas aplicar primero la migración 006 y configurar GENERATION_QUOTA_STORE=postgres en todas las instancias. La RPC usa auth.uid() y falla con HTTP 503 si el almacén no está disponible. Las solicitudes que superan la cuota devuelven 429.
+
+PATCH de perfil conserva los campos opcionales omitidos. Enviar null para borrar una preferencia. PATCH de recursos exige el updated_at exacto devuelto por GET, además de topic o content. Si devuelve 409, copiar el borrador, recargar y conciliar los cambios antes de volver a guardar.
+
+## Pruebas de base de datos
+
+Ejecutar únicamente en una base local vacía y desechable con PostgreSQL y pgcrypto. Usar psql con -X y -f supabase/tests/auditoria_v001.sql. El script simula auth.users y auth.uid(), ejecuta las migraciones y revierte la transacción. No ejecutarlo sobre una instalación de Supabase.

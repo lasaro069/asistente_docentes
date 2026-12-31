@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAuthenticatedUser } from "@/lib/auth";
 import { AppError, toErrorResponse } from "@/lib/errors";
 import {
+  matchesResourceContext,
   allOutputSchemas,
   type AnyResource,
   type AnyResourceType,
@@ -33,7 +34,7 @@ export async function GET(
       .maybeSingle();
 
     if (error) {
-      throw new AppError(`No se pudo consultar el recurso: ${error.message}`, 500, "DB_ERROR");
+      throw new AppError("No se pudo consultar el recurso.", 500, "DB_ERROR");
     }
     if (!row) {
       throw new AppError("Recurso no encontrado.", 404, "NOT_FOUND");
@@ -47,6 +48,9 @@ export async function GET(
 
     const tipoRecurso = row.resource_type as AnyResourceType;
     const validatedContent = allOutputSchemas[tipoRecurso].parse(row.content);
+    if (!matchesResourceContext(validatedContent, { grado: row.grade, area: row.area })) {
+      throw new AppError("El contenido no coincide con la ficha.", 400, "CONTEXT_MISMATCH");
+    }
     const resource = { tipoRecurso, contenido: validatedContent } as AnyResource;
 
     const metadata = {

@@ -386,6 +386,7 @@ function buildPlannerPrompt(
       : "Ciclo 4.° a 5.°";
 
   const common = [
+    "En cada sección anidada conserva exactamente el grado numérico, área y duración solicitados.",
     `Grado: ${gradeLabel} (${cicloEbc}, valor numérico del campo grado: ${input.grado}).`,
     preschool
       ? `Actividad rectora / Enfoque: ${input.area}.`
@@ -622,10 +623,9 @@ export async function generateCurricularPlanner(
       ],
     });
     text = result.response.candidates?.[0]?.content?.parts?.[0]?.text;
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : "error desconocido";
+  } catch {
     throw new AppError(
-      `No fue posible contactar el servicio de IA: ${detail}`,
+      "No fue posible contactar el servicio de IA.",
       502,
       "AI_UNAVAILABLE",
     );

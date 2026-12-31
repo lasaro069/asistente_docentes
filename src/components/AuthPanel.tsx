@@ -17,7 +17,7 @@ function translateAuthError(message: string): string {
   if (lower.includes("password should be at least")) {
     return "La contraseña debe tener al menos 8 caracteres.";
   }
-  return message;
+  return "No se pudo completar la autenticación. Inténtalo de nuevo.";
 }
 
 /** Formulario de inicio de sesión / registro con correo y contraseña (Supabase Auth). */
@@ -68,40 +68,49 @@ export function AuthPanel() {
       </h2>
 
       {mode === "signup" && (
-        <input
-          type="text"
-          minLength={2}
-          maxLength={150}
-          autoComplete="name"
-          placeholder="Nombre completo (opcional)"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
-        />
+        <label className="block text-sm font-medium text-slate-800">
+          Nombre completo (opcional)
+          <input
+            aria-describedby={message ? "auth-message" : undefined}
+            type="text"
+            minLength={2}
+            maxLength={150}
+            autoComplete="name"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+          />
+        </label>
       )}
 
-      <input
-        type="email"
-        required
-        autoComplete="email"
-        placeholder="Correo electrónico"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
-      />
-      <input
-        type="password"
-        required
-        minLength={8}
-        autoComplete={mode === "login" ? "current-password" : "new-password"}
-        placeholder="Contraseña (mínimo 8 caracteres)"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
-      />
+      <label className="block text-sm font-medium text-slate-800">
+        Correo electrónico
+        <input
+          aria-describedby={message ? "auth-message" : undefined}
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+        />
+      </label>
+      <label className="block text-sm font-medium text-slate-800">
+        Contraseña (mínimo 8 caracteres)
+        <input
+          aria-describedby={message ? "auth-message" : undefined}
+          type="password"
+          required
+          minLength={8}
+          autoComplete={mode === "login" ? "current-password" : "new-password"}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+        />
+      </label>
 
       {message && (
-        <p className={`text-sm ${isSuccess ? "text-emerald-700" : "text-red-600"}`}>{message}</p>
+        <p id="auth-message" role={isSuccess ? "status" : "alert"} className={`text-sm ${isSuccess ? "text-emerald-700" : "text-red-600"}`}>{message}</p>
       )}
 
       <div className="flex items-center gap-3">
