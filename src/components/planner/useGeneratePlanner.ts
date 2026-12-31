@@ -1,7 +1,7 @@
 "use client";
 
+import { useRequestSignal } from "@/components/useRequestSignal";
 import { useCallback, useState } from "react";
-import { getBrowserSupabase } from "@/lib/supabase";
 import type {
   PlannerGenerateRequest,
   PlannerGenerateResponse,
@@ -29,7 +29,7 @@ interface State {
 }
 
 /** Hook de generación de planeadores curriculares con IA y guardado en biblioteca. */
-export function useGeneratePlanner() {
+export function useGeneratePlanner(token: string) {
   const [state, setState] = useState<State>({
     loading: false,
     error: null,
@@ -37,7 +37,9 @@ export function useGeneratePlanner() {
     activeScope: "anual",
   });
 
+  const requestSignal = useRequestSignal();
   const generate = useCallback(async (input: PlannerGenerateRequest) => {
+    const signal = requestSignal();
     setState({
       loading: true,
       error: null,
@@ -45,12 +47,8 @@ export function useGeneratePlanner() {
       activeScope: input.scope,
     });
     try {
-      const { data: sessionData } =
-        (await getBrowserSupabase()?.auth.getSession()) ?? { data: null };
-      const token = sessionData?.session?.access_token;
-      if (!token) throw new Error("Debes iniciar sesión para generar planeadores.");
-
       const response = await fetch("/api/planners/generate", {
+        signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -60,6 +58,7 @@ export function useGeneratePlanner() {
       });
 
       const data = await response.json().catch(() => null);
+      if (signal.aborted) return;
       if (!response.ok || !data) {
         const details = Array.isArray(data?.details)
           ? ` ${data.details.map((d: { mensaje: string }) => d.mensaje).join(". ")}`
@@ -87,6 +86,7 @@ export function useGeneratePlanner() {
         } as GeneratedPlannerResult,
       });
     } catch (error) {
+      if (signal.aborted) return;
       setState((prev) => ({
         loading: false,
         error: error instanceof Error ? error.message : "Error inesperado de red.",
@@ -94,7 +94,7 @@ export function useGeneratePlanner() {
         activeScope: prev.activeScope,
       }));
     }
-  }, []);
+  }, [token, requestSignal]);
 
   const reset = useCallback(
     () =>

@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AppHeader } from "@/components/AppHeader";
-import { AuthPanel } from "@/components/AuthPanel";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { ResourceViewer } from "@/components/ResourceViewer";
@@ -11,7 +9,7 @@ import { CalendarProjectionSummary } from "@/components/planner/CalendarProjecti
 import { PlannerConfigForm } from "@/components/planner/PlannerConfigForm";
 import { PlannerGuideViewer } from "@/components/planner/PlannerGuideViewer";
 import { useGeneratePlanner } from "@/components/planner/useGeneratePlanner";
-import { useAuthSession } from "@/components/useAuthSession";
+import { SessionPage, type SessionProps } from "@/components/SessionPage";
 import {
   createDefaultCalendarConfig,
   projectAcademicCalendar,
@@ -25,9 +23,12 @@ import {
 } from "@/schemas/plannerSchemas";
 
 export default function PlaneadoresPage() {
-  const { session, authReady, accessToken, signOut } = useAuthSession();
+  return <SessionPage content={Workspace} />;
+}
+
+function Workspace({ accessToken }: SessionProps) {
   const { loading, error, planner, activeScope, generate, reset } =
-    useGeneratePlanner();
+    useGeneratePlanner(accessToken);
 
   const [grado, setGrado] = useState<number>(1);
   const gradeTouched = useRef(false);
@@ -117,88 +118,77 @@ export default function PlaneadoresPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-6">
-      <AppHeader email={session?.user.email} onSignOut={signOut} />
-
-      {!authReady ? null : !session ? (
-        <AuthPanel />
-      ) : (
-        <>
-          <PlannerConfigForm
-            grado={grado}
-            area={area}
-            scope={scope}
-            selectedMonth={selectedMonth}
-            selectedWeekNumber={selectedWeekNumber}
-            selectedDate={selectedDate}
-            duracionMinutos={duracionMinutos}
-            temaEnfoque={temaEnfoque}
-            materialReciclable={materialReciclable}
-            incluirAdaptacionDUA={incluirAdaptacionDUA}
-            contextoAdicional={contextoAdicional}
-            loading={loading}
-            calendarConfig={calendarConfig}
-            projection={projection}
-            onChangeGrado={handleGradoChange}
-            onChangeArea={setArea}
-            onChangeScope={setScope}
-            onChangeSelectedMonth={setSelectedMonth}
-            onChangeSelectedWeekNumber={setSelectedWeekNumber}
-            onChangeSelectedDate={setSelectedDate}
-            onChangeDuracionMinutos={setDuracionMinutos}
-            onChangeTemaEnfoque={setTemaEnfoque}
-            onChangeMaterialReciclable={setMaterialReciclable}
-            onChangeIncluirAdaptacionDUA={setIncluirAdaptacionDUA}
-            onChangeContextoAdicional={setContextoAdicional}
-            onChangeCalendarConfig={handleCalendarConfigChange}
-            onLoadLenguaje1Example={handleLoadLenguaje1Example}
-            onGenerate={handleGenerate}
-          />
-
-          <CalendarProjectionSummary
-            projection={projection}
-            scope={scope}
-            selectedMonth={selectedMonth}
-            selectedWeekNumber={selectedWeekNumber}
-            selectedDate={selectedDate}
-          />
-
-          {loading && (
-            <LoadingState tipoRecurso={scopeToPlannerResourceType(activeScope)} />
-          )}
-          {error && <ErrorState message={error} onRetry={reset} />}
-
-          {planner && (
-            <div className="space-y-3">
-              {planner.id && (
-                <div className="no-print flex justify-end">
-                  <Link
-                    href={`/recursos/${planner.id}`}
-                    className="text-sm font-medium text-indigo-600 underline hover:text-indigo-700"
-                  >
-                    Abrir en detalle / editar →
-                  </Link>
-                </div>
-              )}
-              <ResourceViewer
-                resource={planner}
-                resourceId={planner.id}
-                saved={planner.saved}
-                saveWarning={planner.saveWarning}
-                meta={planner.meta}
-              />
+    <>
+      <PlannerConfigForm
+        grado={grado}
+        area={area}
+        scope={scope}
+        selectedMonth={selectedMonth}
+        selectedWeekNumber={selectedWeekNumber}
+        selectedDate={selectedDate}
+        duracionMinutos={duracionMinutos}
+        temaEnfoque={temaEnfoque}
+        materialReciclable={materialReciclable}
+        incluirAdaptacionDUA={incluirAdaptacionDUA}
+        contextoAdicional={contextoAdicional}
+        loading={loading}
+        calendarConfig={calendarConfig}
+        projection={projection}
+        onChangeGrado={handleGradoChange}
+        onChangeArea={setArea}
+        onChangeScope={setScope}
+        onChangeSelectedMonth={setSelectedMonth}
+        onChangeSelectedWeekNumber={setSelectedWeekNumber}
+        onChangeSelectedDate={setSelectedDate}
+        onChangeDuracionMinutos={setDuracionMinutos}
+        onChangeTemaEnfoque={setTemaEnfoque}
+        onChangeMaterialReciclable={setMaterialReciclable}
+        onChangeIncluirAdaptacionDUA={setIncluirAdaptacionDUA}
+        onChangeContextoAdicional={setContextoAdicional}
+        onChangeCalendarConfig={handleCalendarConfigChange}
+        onLoadLenguaje1Example={handleLoadLenguaje1Example}
+        onGenerate={handleGenerate}
+      />
+      <CalendarProjectionSummary
+        projection={projection}
+        scope={scope}
+        selectedMonth={selectedMonth}
+        selectedWeekNumber={selectedWeekNumber}
+        selectedDate={selectedDate}
+      />
+      {loading && (
+        <LoadingState tipoRecurso={scopeToPlannerResourceType(activeScope)} />
+      )}
+      {error && <ErrorState message={error} onRetry={reset} />}
+      {planner && (
+        <div className="space-y-3">
+          {planner.id && (
+            <div className="no-print flex justify-end">
+              <Link
+                href={`/recursos/${planner.id}`}
+                className="text-sm font-medium text-indigo-600 underline hover:text-indigo-700"
+              >
+                Abrir en detalle / editar →
+              </Link>
             </div>
           )}
-
-          <PlannerGuideViewer
-            grado={grado}
-            area={area}
-            scope={scope}
-            selectedMonth={selectedMonth}
-            projection={projection}
+          <ResourceViewer
+            accessToken={accessToken}
+            resource={planner}
+            resourceId={planner.id}
+            saved={planner.saved}
+            saveWarning={planner.saveWarning}
+            meta={planner.meta}
           />
-        </>
+        </div>
       )}
-    </main>
+      <PlannerGuideViewer
+        grado={grado}
+        area={area}
+        scope={scope}
+        selectedMonth={selectedMonth}
+        projection={projection}
+      />
+    </>
   );
 }

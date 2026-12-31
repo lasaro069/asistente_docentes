@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { AppHeader } from "@/components/AppHeader";
-import { AuthPanel } from "@/components/AuthPanel";
 import { ErrorState } from "@/components/ErrorState";
 import { ProfileForm, type ProfileData } from "@/components/ProfileForm";
-import { useAuthSession } from "@/components/useAuthSession";
+import { SessionPage, type SessionProps } from "@/components/SessionPage";
 
 export default function PerfilPage() {
-  const { session, authReady, accessToken, signOut } = useAuthSession();
+  return <SessionPage content={Workspace} />;
+}
+
+function Workspace({ accessToken }: SessionProps) {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -72,30 +73,21 @@ export default function PerfilPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-6">
-      <AppHeader email={session?.user.email} onSignOut={signOut} />
-
-      {!authReady ? null : !session ? (
-        <AuthPanel />
-      ) : (
-        <>
-          {error && <ErrorState message={error} onRetry={() => setError(null)} />}
-
-          {loading ? (
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-10 text-sm text-slate-600">
-              <Loader2 className="h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
-              Cargando perfil…
-            </div>
-          ) : profile ? (
-            <ProfileForm
-              initialProfile={profile}
-              saving={saving}
-              savedMessage={savedMessage}
-              onSubmit={handleSave}
-            />
-          ) : null}
-        </>
-      )}
-    </main>
+    <>
+      {error && <ErrorState message={error} onRetry={() => setError(null)} />}
+      {loading ? (
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-10 text-sm text-slate-600">
+          <Loader2 className="h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
+          Cargando perfil…
+        </div>
+      ) : profile ? (
+        <ProfileForm
+          initialProfile={profile}
+          saving={saving}
+          savedMessage={savedMessage}
+          onSubmit={handleSave}
+        />
+      ) : null}
+    </>
   );
 }

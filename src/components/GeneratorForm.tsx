@@ -8,7 +8,7 @@ import {
   isPreschoolGrade,
   PRESCHOOL_AREAS,
 } from "@/lib/grades";
-import { AREAS, type TipoRecurso } from "@/schemas/pedagogicalSchemas";
+import { AREAS, areasForGrade, assessmentForGrade, type TipoRecurso } from "@/schemas/pedagogicalSchemas";
 import type { GenerateInput } from "./useGenerateResource";
 
 interface GeneratorFormProps {
@@ -17,15 +17,13 @@ interface GeneratorFormProps {
   onSubmit: (input: GenerateInput) => void;
 }
 
-type MaterialResourceType = Exclude<TipoRecurso, "planeacion">;
-
 const inputClass =
   "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:opacity-60";
 
 export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorFormProps) {
   const initialGrade =
     typeof defaultGrade === "number" ? defaultGrade : 3;
-  const [tipoRecurso, setTipoRecurso] = useState<MaterialResourceType>("taller");
+  const [tipoRecurso, setTipoRecurso] = useState<TipoRecurso>("taller");
   const [grado, setGrado] = useState<number>(initialGrade);
   const gradeTouched = useRef(false);
   const [area, setArea] = useState<string>(
@@ -62,10 +60,10 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
   }, [defaultGrade]);
 
   const preschool = isPreschoolGrade(grado);
-  const availableAreas = preschool ? PRESCHOOL_AREAS : AREAS;
+  const availableAreas = areasForGrade(grado);
 
   const materialOptions: Array<{
-    value: MaterialResourceType;
+    value: TipoRecurso;
     label: string;
     hint: string;
     cta: string;
@@ -78,7 +76,7 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
         : "Actividades imprimibles listas para estudiantes",
       cta: preschool ? "Generar experiencia" : "Generar taller",
     },
-    preschool
+    assessmentForGrade(grado) === "seguimiento"
       ? {
           value: "seguimiento",
           label: "Seguimiento al desarrollo",
@@ -91,6 +89,12 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
           hint: "Niveles Superior, Alto, Básico y Bajo (Decreto 1290)",
           cta: "Generar rúbrica",
         },
+    {
+      value: "planeacion",
+      label: "Planeación de clase",
+      hint: "Una clase organizada en cinco fases",
+      cta: "Generar planeación",
+    },
     {
       value: "dua",
       label: "Adaptaciones DUA / PIAR",
@@ -143,7 +147,7 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
         <div>
           <h2 className="text-lg font-bold text-slate-900">Materiales de aula</h2>
           <p className="text-xs text-slate-600">
-            Crea talleres, guías lúdicas, rúbricas SIEE, seguimiento cualitativo (Preescolar) o
+            Crea planeaciones de clase, talleres, guías lúdicas, rúbricas SIEE, seguimiento cualitativo (Preescolar) o
             adaptaciones DUA / PIAR.
           </p>
         </div>
@@ -157,7 +161,7 @@ export function GeneratorForm({ loading, defaultGrade, onSubmit }: GeneratorForm
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-slate-700">Tipo de material</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2">
           {materialOptions.map((option) => {
             const selected = tipoRecurso === option.value;
             return (

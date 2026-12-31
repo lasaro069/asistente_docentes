@@ -1,5 +1,7 @@
 # PROYECTO: Asistente Pedagógico para Docentes de Primaria (MVP v1.0)
 
+La versión de paquete 0.1.0 implementa el hito MVP v1.0. Esta especificación recoge el alcance inicial de primaria. README.md describe la ampliación a preescolar, el seguimiento cualitativo y los planeadores.
+
 ## 1. OBJETIVO
 Construir una aplicación web Full-Stack para docentes de educación primaria en Colombia (grados 1.° a 5.°), alineada a los DBA (Derechos Básicos de Aprendizaje) y Estándares Básicos de Competencias. El sistema generará:
 1. Planeaciones de clase estructuradas (Exploración, Estructuración, Práctica, Transferencia y Valoración).
@@ -9,7 +11,7 @@ Construir una aplicación web Full-Stack para docentes de educación primaria en
 
 ## 2. STACK TECNOLÓGICO Y ARQUITECTURA
 - **Framework:** Next.js (App Router) con TypeScript y Tailwind CSS.
-- **IA:** Google Vertex AI (`@google-cloud/vertexai`) usando el modelo `gemini-2.5-flash` con salida estructurada en JSON (Structured Outputs).
+- **IA:** Google Vertex AI (`@google-cloud/vertexai`) usando el modelo `gemini-3.8-flash` con salida estructurada en JSON (Structured Outputs).
 - **Validación:** Zod para validar tanto los payloads de entrada en los endpoints como el esquema de respuesta de la IA.
 - **Base de Datos:** PostgreSQL (Supabase) con consultas parametrizadas / cliente tipado.
 - **Despliegue objetivo:** Google Cloud Run (requiere `Dockerfile` optimizado para Next.js `output: 'standalone'`).

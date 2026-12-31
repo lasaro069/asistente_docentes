@@ -2,25 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AppHeader } from "@/components/AppHeader";
-import { AuthPanel } from "@/components/AuthPanel";
 import { ErrorState } from "@/components/ErrorState";
 import { GeneratorForm } from "@/components/GeneratorForm";
 import { LoadingState } from "@/components/LoadingState";
 import { ResourceViewer } from "@/components/ResourceViewer";
-import { useAuthSession } from "@/components/useAuthSession";
+import { SessionPage, type SessionProps } from "@/components/SessionPage";
 import { useGenerateResource } from "@/components/useGenerateResource";
 
 export default function Home() {
-  const { session, authReady, accessToken, signOut } = useAuthSession();
-  const { loading, error, resource, activeType, generate, reset } = useGenerateResource();
+  return <SessionPage content={Workspace} />;
+}
+
+function Workspace({ accessToken }: SessionProps) {
+  const { loading, error, resource, activeType, generate, reset } = useGenerateResource(accessToken);
   const [defaultGrade, setDefaultGrade] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!accessToken) {
-      Promise.resolve().then(() => setDefaultGrade(null));
-      return;
-    }
     let cancelled = false;
     fetch("/api/profile", {
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -38,18 +35,12 @@ export default function Home() {
   }, [accessToken]);
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-6">
-      <AppHeader email={session?.user.email} onSignOut={signOut} />
-
-      {!authReady ? null : !session ? (
-        <AuthPanel />
-      ) : (
-        <GeneratorForm
-          loading={loading}
-          defaultGrade={defaultGrade}
-          onSubmit={generate}
-        />
-      )}
+    <>
+      <GeneratorForm
+        loading={loading}
+        defaultGrade={defaultGrade}
+        onSubmit={generate}
+      />
 
       {loading && <LoadingState tipoRecurso={activeType} />}
       {error && <ErrorState message={error} onRetry={reset} />}
@@ -67,6 +58,7 @@ export default function Home() {
             </div>
           )}
           <ResourceViewer
+            accessToken={accessToken}
             resource={resource}
             resourceId={resource.id}
             saved={resource.saved}
@@ -75,6 +67,6 @@ export default function Home() {
           />
         </div>
       )}
-    </main>
+    </>
   );
 }

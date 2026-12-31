@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, Download, FileText, Pencil, Printer, Trash2, AlertTriangle } from "lucide-react";
-import { getBrowserSupabase } from "@/lib/supabase";
+import { useRequestSignal } from "./useRequestSignal";
 import type { AnyResource } from "@/schemas/allResources";
 import { DuaViewer } from "./DuaViewer";
 import { PlaneacionViewer } from "./PlaneacionViewer";
@@ -12,6 +12,7 @@ import { SeguimientoViewer } from "./SeguimientoViewer";
 import { TallerViewer } from "./TallerViewer";
 
 interface ResourceViewerProps {
+  accessToken: string;
   resource: AnyResource;
   resourceId?: string | null;
   saved?: boolean;
@@ -26,6 +27,7 @@ interface ResourceViewerProps {
 }
 
 export function ResourceViewer({
+  accessToken: token,
   resource,
   resourceId,
   saved,
@@ -37,21 +39,20 @@ export function ResourceViewer({
   const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
+  const requestSignal = useRequestSignal();
   async function handleDownload(format: "pdf" | "docx") {
     setDownloading(format);
     setExportError(null);
     try {
-      const { data: sessionData } =
-        (await getBrowserSupabase()?.auth.getSession()) ?? { data: null };
-      const token = sessionData?.session?.access_token;
-      if (!token) throw new Error("Debes iniciar sesión para descargar.");
-
+      const signal = requestSignal();
       const response = resourceId
         ? await fetch(`/api/resources/${resourceId}/export?format=${format}`, {
+            signal,
             headers: { Authorization: `Bearer ${token}` },
           })
         : await fetch("/api/resources/export", {
             method: "POST",
+            signal,
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
@@ -72,6 +73,7 @@ export function ResourceViewer({
       }
 
       const blob = await response.blob();
+      if (signal.aborted) return;
       const disposition = response.headers.get("content-disposition") ?? "";
       const match = disposition.match(/filename="([^"]+)"/i);
       const filename = match?.[1] ?? `recurso.${format}`;

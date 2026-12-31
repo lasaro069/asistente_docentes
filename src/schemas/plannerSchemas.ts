@@ -2,6 +2,8 @@ import { z } from "zod";
 import { MAX_GRADE, MIN_GRADE } from "@/lib/grades";
 import {
   ALL_AREAS,
+  gradeSchema,
+  matchesGrade,
   AREAS,
   adaptacionDuaSchema,
   planeacionSchema,
@@ -46,7 +48,6 @@ export function isPlannerResourceType(value: string): value is PlannerResourceTy
   return (PLANNER_RESOURCE_TYPES as readonly string[]).includes(value);
 }
 
-const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
 export const recessKindSchema = z.enum([
   "semana_santa",
@@ -58,46 +59,50 @@ export const recessBlockSchema = z.object({
   kind: recessKindSchema,
   label: z.string().trim().min(2).max(80),
   enabled: z.boolean(),
-  startDate: z.string().regex(isoDateRegex, "Formato de fecha inválido (YYYY-MM-DD)"),
+  startDate: z.iso.date("Indica una fecha válida (AAAA-MM-DD)."),
   weeks: z.coerce.number().int().min(1).max(4),
-  endDate: z.string().regex(isoDateRegex, "Formato de fecha inválido (YYYY-MM-DD)"),
+  endDate: z.iso.date("Indica una fecha válida (AAAA-MM-DD)."),
+}).refine((block) => block.startDate <= block.endDate, {
+  path: ["endDate"], message: "El receso termina antes de su inicio.",
 });
 
 export const academicCalendarConfigSchema = z.object({
   academicYear: z.coerce.number().int().min(2024).max(2035),
-  startDate: z.string().regex(isoDateRegex, "Formato de fecha inválido (YYYY-MM-DD)"),
+  startDate: z.iso.date("Indica una fecha válida (AAAA-MM-DD)."),
   totalInstructionalWeeks: z.coerce.number().int().min(20).max(45).default(40),
   periodsCount: z.coerce.number().int().min(2).max(4).default(4),
   weeklyHours: z.coerce.number().int().min(1).max(10).default(5),
   recesses: z.object({
-    semanaSanta: recessBlockSchema.extend({
+    semanaSanta: recessBlockSchema.safeExtend({
       weeks: z.coerce.number().int().min(1, "Semana Santa debe ser de 1 semana").max(1),
     }),
-    mitadAnio: recessBlockSchema.extend({
+    mitadAnio: recessBlockSchema.safeExtend({
       weeks: z.coerce.number().int().min(2, "Mitad de año debe ser de 2 o 3 semanas").max(3),
     }),
-    octubre: recessBlockSchema.extend({
+    octubre: recessBlockSchema.safeExtend({
       weeks: z.coerce.number().int().min(1, "Receso de octubre debe ser de 1 semana").max(1),
     }),
   }),
 });
 
 export const plannerFormStateSchema = z.object({
-  grado: z.coerce.number().int().min(MIN_GRADE).max(MAX_GRADE),
+  grado: gradeSchema,
   area: z.enum(ALL_AREAS),
   scope: z.enum(PLANNER_SCOPES),
-  selectedMonth: z.string().regex(/^\d{4}-\d{2}$/),
+  selectedMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
   selectedWeekNumber: z.coerce.number().int().min(1).max(45),
-  selectedDate: z.string().regex(isoDateRegex),
+  selectedDate: z.iso.date("Indica una fecha válida (AAAA-MM-DD)."),
   duracionMinutos: z.coerce.number().int().min(15).max(240).default(60),
   calendarConfig: academicCalendarConfigSchema,
   materialReciclable: z.boolean().default(true),
   incluirAdaptacionDUA: z.boolean().default(true),
   contextoAdicional: z.string().trim().max(1000).optional(),
+}).refine(matchesGrade, {
+  path: ["area"], message: "El área no corresponde al nivel educativo.",
 });
 export type PlannerFormState = z.infer<typeof plannerFormStateSchema>;
 
-export const plannerGenerateRequestSchema = plannerFormStateSchema.extend({
+export const plannerGenerateRequestSchema = plannerFormStateSchema.safeExtend({
   temaEnfoque: z.string().trim().max(200).optional(),
 });
 export type PlannerGenerateRequest = z.infer<typeof plannerGenerateRequestSchema>;

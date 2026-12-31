@@ -15,12 +15,9 @@ export function useAuthSession() {
       Promise.resolve().then(() => setAuthReady(true));
       return;
     }
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setAuthReady(true);
-    });
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
+      setAuthReady(true);
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -32,7 +29,6 @@ export function useAuthSession() {
   return {
     session,
     authReady,
-    accessToken: session?.access_token ?? null,
     signOut,
   };
 }

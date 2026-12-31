@@ -115,7 +115,9 @@ function parseIsoDateUtc(isoDate: string): Date {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  return new Date(Date.UTC(year, month - 1, day));
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (formatUtcToIso(date) !== isoDate) throw new Error("La fecha no existe.");
+  return date;
 }
 
 function formatUtcToIso(date: Date): string {

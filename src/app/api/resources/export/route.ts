@@ -3,6 +3,7 @@ import { requireAuthenticatedUser } from "@/lib/auth";
 import { AppError, toErrorResponse } from "@/lib/errors";
 import {
   allDirectExportSchema,
+  matchesResourceContext,
   allOutputSchemas,
   type AnyResource,
 } from "@/schemas/allResources";
@@ -23,6 +24,9 @@ export async function POST(request: Request) {
 
     const input = allDirectExportSchema.parse(body);
     const validatedContent = allOutputSchemas[input.tipoRecurso].parse(input.contenido);
+    if (!matchesResourceContext(validatedContent, input)) {
+      throw new AppError("El contenido no coincide con la ficha.", 400, "CONTEXT_MISMATCH");
+    }
     const resource = {
       tipoRecurso: input.tipoRecurso,
       contenido: validatedContent,
