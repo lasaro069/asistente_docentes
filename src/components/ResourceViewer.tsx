@@ -3,16 +3,18 @@
 import { useState } from "react";
 import { CheckCircle2, Download, FileText, Pencil, Printer, Trash2, AlertTriangle } from "lucide-react";
 import { getBrowserSupabase } from "@/lib/supabase";
-import type { GenerateResponse } from "@/schemas/pedagogicalSchemas";
+import type { AnyResource } from "@/schemas/allResources";
 import { DuaViewer } from "./DuaViewer";
 import { PlaneacionViewer } from "./PlaneacionViewer";
+import { PlannerViewer } from "./planner/PlannerViewer";
 import { RubricaViewer } from "./RubricaViewer";
 import { TallerViewer } from "./TallerViewer";
 
 interface ResourceViewerProps {
-  resource: GenerateResponse;
+  resource: AnyResource;
   resourceId?: string | null;
   saved?: boolean;
+  saveWarning?: string | null;
   meta?: {
     grade: number;
     area: string;
@@ -26,6 +28,7 @@ export function ResourceViewer({
   resource,
   resourceId,
   saved,
+  saveWarning,
   meta,
   onEdit,
   onDelete,
@@ -99,8 +102,8 @@ export function ResourceViewer({
           )}
           {saved === false && (
             <span className="inline-flex items-center gap-1.5 font-medium text-amber-700">
-              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-              Generado sin guardar en BD (puedes exportarlo ahora)
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {saveWarning ?? "Generado sin guardar en BD (puedes exportarlo ahora)"}
             </span>
           )}
         </div>
@@ -167,6 +170,12 @@ export function ResourceViewer({
       {resource.tipoRecurso === "taller" && <TallerViewer taller={resource.contenido} />}
       {resource.tipoRecurso === "rubrica" && <RubricaViewer rubrica={resource.contenido} />}
       {resource.tipoRecurso === "dua" && <DuaViewer dua={resource.contenido} />}
+      {(resource.tipoRecurso === "planeador_diario" ||
+        resource.tipoRecurso === "planeador_semanal" ||
+        resource.tipoRecurso === "planeador_mensual" ||
+        resource.tipoRecurso === "planeador_anual") && (
+        <PlannerViewer resource={resource} />
+      )}
     </div>
   );
 }

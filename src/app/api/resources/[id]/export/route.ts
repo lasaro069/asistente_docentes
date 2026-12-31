@@ -2,11 +2,13 @@ import { NextResponse } from "next/server";
 import { requireAuthenticatedUser } from "@/lib/auth";
 import { AppError, toErrorResponse } from "@/lib/errors";
 import {
+  allOutputSchemas,
+  type AnyResource,
+  type AnyResourceType,
+} from "@/schemas/allResources";
+import {
   exportFormatSchema,
-  outputSchemas,
   uuidParamSchema,
-  type GenerateResponse,
-  type TipoRecurso,
 } from "@/schemas/pedagogicalSchemas";
 import { generateDocxBuffer } from "@/services/export/docxExporter";
 import { buildExportFilename } from "@/services/export/exportMetadata";
@@ -43,9 +45,9 @@ export async function GET(
       .eq("id", user.id)
       .maybeSingle();
 
-    const tipoRecurso = row.resource_type as TipoRecurso;
-    const validatedContent = outputSchemas[tipoRecurso].parse(row.content);
-    const resource = { tipoRecurso, contenido: validatedContent } as GenerateResponse;
+    const tipoRecurso = row.resource_type as AnyResourceType;
+    const validatedContent = allOutputSchemas[tipoRecurso].parse(row.content);
+    const resource = { tipoRecurso, contenido: validatedContent } as AnyResource;
 
     const metadata = {
       teacherName: profile?.full_name ?? null,

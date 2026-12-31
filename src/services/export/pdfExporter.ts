@@ -1,12 +1,18 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import type { AnyResource } from "@/schemas/allResources";
 import type {
   Dua,
-  GenerateResponse,
   Planeacion,
   Rubrica,
   Taller,
 } from "@/schemas/pedagogicalSchemas";
+import type {
+  PlaneadorAnual,
+  PlaneadorDiario,
+  PlaneadorMensual,
+  PlaneadorSemanal,
+} from "@/schemas/plannerSchemas";
 import {
   formatExportDate,
   RESOURCE_TYPE_LABELS,
@@ -130,7 +136,7 @@ function addDuaToPdf(cursor: PdfCursor, dua: Planeacion["adaptacionesDUA"]) {
 }
 
 function renderPlaneacion(cursor: PdfCursor, data: Planeacion, meta: ExportDocumentMetadata) {
-  cursor.addTitle(data.titulo, RESOURCE_TYPE_LABELS.planeacion, meta);
+  cursor.addTitle(RESOURCE_TYPE_LABELS.planeacion, data.titulo, meta);
   cursor.addParagraph(`Duración estimada: ${data.duracionMinutos} minutos`, true);
   cursor.addSectionHeading("Objetivo de aprendizaje");
   cursor.addParagraph(data.objetivoAprendizaje);
@@ -168,7 +174,7 @@ function renderPlaneacion(cursor: PdfCursor, data: Planeacion, meta: ExportDocum
 }
 
 function renderTaller(cursor: PdfCursor, data: Taller, meta: ExportDocumentMetadata) {
-  cursor.addTitle(data.titulo, RESOURCE_TYPE_LABELS.taller, meta);
+  cursor.addTitle(RESOURCE_TYPE_LABELS.taller, data.titulo, meta);
   cursor.addParagraph(
     "Nombre del estudiante: _____________________________________   Fecha: ____________",
   );
@@ -189,7 +195,7 @@ function renderTaller(cursor: PdfCursor, data: Taller, meta: ExportDocumentMetad
 }
 
 function renderRubrica(cursor: PdfCursor, data: Rubrica, meta: ExportDocumentMetadata) {
-  cursor.addTitle(data.titulo, RESOURCE_TYPE_LABELS.rubrica, meta);
+  cursor.addTitle(RESOURCE_TYPE_LABELS.rubrica, data.titulo, meta);
   cursor.addSectionHeading("Matriz de valoración (Decreto 1290 / SIEE)");
   cursor.addTable(
     ["Criterio", "Superior", "Alto", "Básico", "Bajo"],
@@ -198,7 +204,7 @@ function renderRubrica(cursor: PdfCursor, data: Rubrica, meta: ExportDocumentMet
 }
 
 function renderDua(cursor: PdfCursor, data: Dua, meta: ExportDocumentMetadata) {
-  cursor.addTitle(data.titulo, RESOURCE_TYPE_LABELS.dua, meta);
+  cursor.addTitle(RESOURCE_TYPE_LABELS.dua, data.titulo, meta);
   addDuaToPdf(cursor, data.adaptaciones);
   cursor.addSectionHeading("Actividades con material reciclable o de bajo costo");
   cursor.addTable(
@@ -212,12 +218,202 @@ function renderDua(cursor: PdfCursor, data: Dua, meta: ExportDocumentMetadata) {
   );
 }
 
-/** Genera un archivo PDF en memoria para cualquiera de los 4 tipos de recurso. */
+function renderCalendarMetaPdf(
+  cursor: PdfCursor,
+  calendario: PlaneadorDiario["calendario"],
+) {
+  cursor.addParagraph(
+    `Proyección escolar ${calendario.academicYear}: ${calendario.scopeLabel} · ${calendario.totalInstructionalWeeks} sem. lectivas (${calendario.weeklyHours} h/sem) · ${calendario.totalRecessWeeks} sem. de receso descontadas.`,
+    true,
+  );
+  if (calendario.recessSummary.length > 0) {
+    cursor.addParagraph(`Recesos descontados: ${calendario.recessSummary.join(" | ")}`);
+  }
+}
+
+function renderPlaneadorDiario(
+  cursor: PdfCursor,
+  data: PlaneadorDiario,
+  meta: ExportDocumentMetadata,
+) {
+  cursor.addTitle(RESOURCE_TYPE_LABELS.planeador_diario, data.titulo, meta);
+  renderCalendarMetaPdf(cursor, data.calendario);
+  cursor.addParagraph(
+    `Fecha: ${data.fecha}  |  Periodo: ${data.periodo}  |  Duración: ${data.duracionMinutos} min`,
+  );
+
+  cursor.addSectionHeading("Matriz de articulación MEN");
+  cursor.addParagraph(`EBC: ${data.matrizArticulacionMEN.ebc}`);
+  cursor.addParagraph(`DBA: ${data.matrizArticulacionMEN.dba}`);
+  cursor.addParagraph(`Evidencia DBA: ${data.matrizArticulacionMEN.evidenciaDba}`);
+  cursor.addParagraph(`Malla de Aprendizaje: ${data.matrizArticulacionMEN.mallaDidactica}`);
+
+  cursor.addSectionHeading("Objetivo de aprendizaje");
+  cursor.addParagraph(data.planeacion.objetivoAprendizaje);
+
+  cursor.addSectionHeading("Secuencia didáctica (5 fases)");
+  const fases = [
+    ["1. Exploración", data.planeacion.fases.exploracion],
+    ["2. Estructuración", data.planeacion.fases.estructuracion],
+    ["3. Práctica", data.planeacion.fases.practica],
+    ["4. Transferencia", data.planeacion.fases.transferencia],
+    ["5. Valoración", data.planeacion.fases.valoracion],
+  ] as const;
+
+  cursor.addTable(
+    ["Fase", "Actividad", "Tiempo", "Materiales"],
+    fases.map(([label, f]) => [
+      `${label}\n${f.titulo}`,
+      f.descripcion,
+      `${f.duracionMinutos} min`,
+      f.materiales.join(", ") || "—",
+    ]),
+  );
+
+  cursor.addSectionHeading("Materiales reciclables / de bajo costo");
+  cursor.addBullets(data.planeacion.materialesBajoCosto);
+  addDuaToPdf(cursor, data.planeacion.adaptacionesDUA);
+  cursor.addSectionHeading("Evidencias de aprendizaje");
+  cursor.addBullets(data.planeacion.evidenciasAprendizaje);
+
+  cursor.addSectionHeading("Rúbrica de evaluación formativa (Decreto 1290 / SIEE)");
+  cursor.addTable(
+    ["Criterio", "Superior", "Alto", "Básico", "Bajo"],
+    data.rubricaSIEE.criterios.map((c) => [
+      c.criterio,
+      c.superior,
+      c.alto,
+      c.basico,
+      c.bajo,
+    ]),
+  );
+}
+
+function renderPlaneadorSemanal(
+  cursor: PdfCursor,
+  data: PlaneadorSemanal,
+  meta: ExportDocumentMetadata,
+) {
+  cursor.addTitle(RESOURCE_TYPE_LABELS.planeador_semanal, data.titulo, meta);
+  renderCalendarMetaPdf(cursor, data.calendario);
+  cursor.addParagraph(
+    `Semana lectiva ${data.numeroSemanaLectiva} (${data.rangoFechas})  |  Periodo ${data.periodo}  |  ${data.horasSemanales} h/sem`,
+  );
+
+  cursor.addSectionHeading(`Unidad: ${data.unidad}`);
+  cursor.addParagraph(data.metaSemanal);
+  cursor.addSectionHeading("Factores EBC");
+  cursor.addBullets(data.factoresEbc);
+  cursor.addSectionHeading("Derechos Básicos de Aprendizaje (DBA)");
+  cursor.addBullets(data.dba);
+
+  cursor.addSectionHeading("Sesiones de la semana");
+  cursor.addTable(
+    ["Día", "Foco Malla", "Tema", "Actividad central", "Evidencia"],
+    data.sesiones.map((s) => [
+      s.diaNombre,
+      s.focoMalla,
+      s.tema,
+      s.actividadCentral,
+      s.evidenciaDiaria,
+    ]),
+  );
+
+  cursor.addSectionHeading("Materiales de bajo costo");
+  cursor.addBullets(data.materialesBajoCosto);
+  addDuaToPdf(cursor, data.adaptacionesDUA);
+  cursor.addSectionHeading("Evaluación formativa semanal");
+  cursor.addParagraph(data.evaluacionFormativaSemanal);
+}
+
+function renderPlaneadorMensual(
+  cursor: PdfCursor,
+  data: PlaneadorMensual,
+  meta: ExportDocumentMetadata,
+) {
+  cursor.addTitle(RESOURCE_TYPE_LABELS.planeador_mensual, data.titulo, meta);
+  renderCalendarMetaPdf(cursor, data.calendario);
+  cursor.addParagraph(
+    `Mes: ${data.mesNombre}  |  Semanas lectivas reales: ${data.semanasLectivasMes} (${data.horasMes} h)  |  Recesos descontados: ${data.recesosDescontados.join(", ") || "Ninguno"}`,
+  );
+
+  cursor.addSectionHeading("Propósito mensual");
+  cursor.addParagraph(data.propositoMensual);
+  cursor.addSectionHeading("Factores EBC");
+  cursor.addBullets(data.factoresEbc);
+  cursor.addSectionHeading("Derechos Básicos de Aprendizaje (DBA)");
+  cursor.addBullets(data.dba);
+
+  cursor.addSectionHeading("Distribución por semanas lectivas");
+  cursor.addTable(
+    ["Semana", "Unidad / Tema", "Énfasis Malla", "Actividades clave", "Evidencia"],
+    data.semanas.map((w) => [
+      `Sem. ${w.numeroSemanaLectiva} (P${w.periodo})\n${w.rangoFechas}`,
+      w.unidadTema,
+      w.enfasisMalla,
+      w.actividadesClave.join(" · "),
+      w.evidenciaSemanal,
+    ]),
+  );
+
+  cursor.addSectionHeading("Materiales de bajo costo");
+  cursor.addBullets(data.materialesBajoCosto);
+  addDuaToPdf(cursor, data.adaptacionesDUA);
+  cursor.addSectionHeading("Producto mensual");
+  cursor.addParagraph(data.productoMensual);
+}
+
+function renderPlaneadorAnual(
+  cursor: PdfCursor,
+  data: PlaneadorAnual,
+  meta: ExportDocumentMetadata,
+) {
+  cursor.addTitle(RESOURCE_TYPE_LABELS.planeador_anual, data.titulo, meta);
+  renderCalendarMetaPdf(cursor, data.calendario);
+  cursor.addParagraph(
+    `Año lectivo ${data.anioLectivo}  |  ${data.totalSemanasLectivas} semanas lectivas  |  ${data.totalHorasAnuales} horas anuales (${data.intensidadHorariaSemanal} h/sem)`,
+  );
+
+  cursor.addSectionHeading("Marco normativo");
+  cursor.addBullets(data.marcoNormativo);
+  cursor.addSectionHeading("Enfoque anual del área");
+  cursor.addParagraph(data.enfoqueAnual);
+  cursor.addSectionHeading("Estándares Básicos de Competencias (EBC)");
+  cursor.addBullets(data.ebcCiclo.map((e) => `${e.factor}: ${e.enunciadoCiclo}`));
+  cursor.addSectionHeading("Derechos Básicos de Aprendizaje (DBA)");
+  cursor.addBullets(
+    data.dbaAnuales.map((d) => `${d.codigo} (P${d.periodos.join(", P")}): ${d.enunciado}`),
+  );
+
+  cursor.addSectionHeading("Matriz anual por periodos");
+  cursor.addTable(
+    ["Periodo", "Eje y pregunta", "DBA / EBC / Malla", "Unidades clave", "Producto y SIEE"],
+    data.periodos.map((p) => [
+      `Periodo ${p.numero}\n${p.semanasLectivas} sem.\n${p.rangoFechas}${p.recesosDescontados.length > 0 ? `\nDescuenta: ${p.recesosDescontados.join(", ")}` : ""}`,
+      `${p.ejeIntegrador}\n\n${p.preguntaOrientadora}`,
+      `DBA: ${p.dbaCodigos.join(", ")}\nEBC: ${p.factoresEbc.join(", ")}\nMalla: ${p.enfasisMalla}`,
+      p.unidadesClave.join("\n"),
+      `${p.productoPeriodo}\n\nSIEE: ${p.criterioEvaluacionSIEE}`,
+    ]),
+  );
+
+  cursor.addSectionHeading("Estrategia DUA / PIAR anual");
+  cursor.addParagraph(data.estrategiaDUAAnual);
+  cursor.addSectionHeading("Materiales de bajo costo sugeridos");
+  cursor.addBullets(data.materialesBajoCostoAnuales);
+}
+
+/** Genera un archivo PDF en memoria para cualquiera de los 8 tipos de recurso. */
 export function generatePdfBytes(
-  resource: GenerateResponse,
+  resource: AnyResource,
   metadata: ExportDocumentMetadata,
 ): Uint8Array {
-  const orientation = resource.tipoRecurso === "rubrica" ? "landscape" : "portrait";
+  const orientation =
+    resource.tipoRecurso === "rubrica" ||
+    resource.tipoRecurso === "planeador_semanal" ||
+    resource.tipoRecurso === "planeador_anual"
+      ? "landscape"
+      : "portrait";
   const doc = new jsPDF({ orientation, unit: "mm", format: "letter" });
   const cursor = new PdfCursor(doc);
 
@@ -233,6 +429,18 @@ export function generatePdfBytes(
       break;
     case "dua":
       renderDua(cursor, resource.contenido, metadata);
+      break;
+    case "planeador_diario":
+      renderPlaneadorDiario(cursor, resource.contenido, metadata);
+      break;
+    case "planeador_semanal":
+      renderPlaneadorSemanal(cursor, resource.contenido, metadata);
+      break;
+    case "planeador_mensual":
+      renderPlaneadorMensual(cursor, resource.contenido, metadata);
+      break;
+    case "planeador_anual":
+      renderPlaneadorAnual(cursor, resource.contenido, metadata);
       break;
   }
 

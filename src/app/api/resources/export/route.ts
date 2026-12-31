@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { requireAuthenticatedUser } from "@/lib/auth";
 import { AppError, toErrorResponse } from "@/lib/errors";
 import {
-  directExportSchema,
-  outputSchemas,
-  type GenerateResponse,
-} from "@/schemas/pedagogicalSchemas";
+  allDirectExportSchema,
+  allOutputSchemas,
+  type AnyResource,
+} from "@/schemas/allResources";
 import { generateDocxBuffer } from "@/services/export/docxExporter";
 import { buildExportFilename } from "@/services/export/exportMetadata";
 import { generatePdfBytes } from "@/services/export/pdfExporter";
@@ -21,12 +21,12 @@ export async function POST(request: Request) {
       throw new AppError("El cuerpo de la solicitud no es JSON válido.", 400, "BAD_REQUEST");
     }
 
-    const input = directExportSchema.parse(body);
-    const validatedContent = outputSchemas[input.tipoRecurso].parse(input.contenido);
+    const input = allDirectExportSchema.parse(body);
+    const validatedContent = allOutputSchemas[input.tipoRecurso].parse(input.contenido);
     const resource = {
       tipoRecurso: input.tipoRecurso,
       contenido: validatedContent,
-    } as GenerateResponse;
+    } as AnyResource;
 
     const { data: profile } = await supabase
       .from("profiles")

@@ -9,6 +9,7 @@ Aplicación web Full-Stack para docentes de educación primaria en Colombia (gra
   - Talleres y guías imprimibles para estudiantes.
   - Rúbricas de evaluación (*Superior, Alto, Básico, Bajo* — Decreto 1290 / SIEE).
   - Adaptaciones DUA / PIAR y actividades con material reciclable o de bajo costo.
+  - **Planeadores curriculares multinivel (`/planeadores` y `/api/planners/generate`):** generación diaria, semanal, mensual y anual con proyección de calendario escolar colombiano (40 semanas lectivas, descuento automático de Semana Santa, mitad de año y receso de octubre).
 - **Biblioteca personal del docente:** historial persistente en PostgreSQL (Supabase) con Row Level Security, filtros por tipo/grado/área, búsqueda por tema, edición controlada y eliminación.
 - **Exportación lista para el aula:** descarga en **PDF**, **DOCX** e impresión directa desde el navegador (`@media print`).
 - **Perfil docente:** nombre completo, institución educativa y grado predeterminado integrados en los encabezados de exportación y en el generador.
@@ -37,6 +38,7 @@ Aplicación web Full-Stack para docentes de educación primaria en Colombia (gra
 3. **Migraciones en Supabase:** ejecuta en orden los scripts de `supabase/migrations/`:
    - `001_initial_schema.sql`
    - `002_auth_profile_trigger.sql`
+   - `003_add_planner_resource_types.sql`
 4. **Ejecutar en desarrollo:**
    ```bash
    npm run dev

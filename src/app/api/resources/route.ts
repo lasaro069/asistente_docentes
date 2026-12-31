@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { requireAuthenticatedUser } from "@/lib/auth";
 import { AppError, toErrorResponse } from "@/lib/errors";
-import { resourceListQuerySchema } from "@/schemas/pedagogicalSchemas";
+import { allResourceListQuerySchema } from "@/schemas/allResources";
 
 export async function GET(request: Request) {
   try {
     const { supabase } = await requireAuthenticatedUser(request);
     const { searchParams } = new URL(request.url);
 
-    const query = resourceListQuerySchema.parse({
+    const query = allResourceListQuerySchema.parse({
       tipoRecurso: searchParams.get("tipoRecurso") || undefined,
       grado: searchParams.get("grado") || undefined,
       area: searchParams.get("area") || undefined,

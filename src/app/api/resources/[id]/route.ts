@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireAuthenticatedUser } from "@/lib/auth";
 import { AppError, toErrorResponse } from "@/lib/errors";
+import { allOutputSchemas, type AnyResourceType } from "@/schemas/allResources";
 import {
-  outputSchemas,
   updateResourceSchema,
   uuidParamSchema,
-  type TipoRecurso,
 } from "@/schemas/pedagogicalSchemas";
 
 export async function GET(
@@ -70,7 +69,7 @@ export async function PATCH(
     const updates: Record<string, unknown> = {};
     if (input.topic !== undefined) updates.topic = input.topic;
     if (input.content !== undefined) {
-      const schema = outputSchemas[existing.resource_type as TipoRecurso];
+      const schema = allOutputSchemas[existing.resource_type as AnyResourceType];
       updates.content = schema.parse(input.content);
     }
 

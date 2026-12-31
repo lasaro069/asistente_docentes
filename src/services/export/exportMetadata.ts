@@ -1,4 +1,4 @@
-import type { TipoRecurso } from "@/schemas/pedagogicalSchemas";
+import type { AnyResourceType } from "@/schemas/allResources";
 
 export interface ExportDocumentMetadata {
   teacherName?: string | null;
@@ -9,11 +9,15 @@ export interface ExportDocumentMetadata {
   topic: string;
 }
 
-export const RESOURCE_TYPE_LABELS: Record<TipoRecurso, string> = {
+export const RESOURCE_TYPE_LABELS: Record<AnyResourceType, string> = {
   planeacion: "Planeación de clase",
   taller: "Taller / Guía imprimible",
   rubrica: "Rúbrica de evaluación",
   dua: "Adaptaciones DUA / PIAR",
+  planeador_diario: "Planeador diario",
+  planeador_semanal: "Planeador semanal",
+  planeador_mensual: "Planeador mensual",
+  planeador_anual: "Planeador anual",
 };
 
 function slugify(value: string): string {
@@ -28,7 +32,7 @@ function slugify(value: string): string {
 
 /** Construye un nombre de archivo seguro y descriptivo para descargas PDF/DOCX. */
 export function buildExportFilename(
-  tipoRecurso: TipoRecurso,
+  tipoRecurso: AnyResourceType,
   grade: number,
   topic: string,
   format: "pdf" | "docx",

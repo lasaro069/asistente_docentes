@@ -1,15 +1,19 @@
 import { Loader2 } from "lucide-react";
-import type { TipoRecurso } from "@/schemas/pedagogicalSchemas";
+import type { AnyResourceType } from "@/schemas/allResources";
 
-const LOADING_LABELS: Record<TipoRecurso, string> = {
+const LOADING_LABELS: Record<AnyResourceType, string> = {
   planeacion: "Generando tu planeación…",
   taller: "Generando tu taller imprimible…",
   rubrica: "Generando tu rúbrica de evaluación…",
   dua: "Generando tus adaptaciones DUA / PIAR…",
+  planeador_diario: "Generando tu planeador diario…",
+  planeador_semanal: "Generando tu planeador semanal…",
+  planeador_mensual: "Generando tu planeador mensual…",
+  planeador_anual: "Generando tu planeador anual…",
 };
 
 interface LoadingStateProps {
-  tipoRecurso?: TipoRecurso;
+  tipoRecurso?: AnyResourceType;
   label?: string;
 }
 

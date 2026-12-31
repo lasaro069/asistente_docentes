@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { Download, Eye, FileText, Trash2 } from "lucide-react";
-import type { TipoRecurso } from "@/schemas/pedagogicalSchemas";
+import type { AnyResourceType } from "@/schemas/allResources";
 
 export interface ResourceListItem {
   id: string;
-  resource_type: TipoRecurso;
+  resource_type: AnyResourceType;
   grade: number;
   area: string;
   topic: string;
@@ -14,11 +14,15 @@ export interface ResourceListItem {
   updated_at: string;
 }
 
-const BADGE_MAP: Record<TipoRecurso, { label: string; style: string }> = {
+const BADGE_MAP: Record<AnyResourceType, { label: string; style: string }> = {
   planeacion: { label: "Planeación", style: "bg-indigo-50 text-indigo-700" },
   taller: { label: "Taller", style: "bg-sky-50 text-sky-700" },
   rubrica: { label: "Rúbrica", style: "bg-violet-50 text-violet-700" },
   dua: { label: "DUA / PIAR", style: "bg-emerald-50 text-emerald-700" },
+  planeador_diario: { label: "Plan. Diario", style: "bg-amber-50 text-amber-800" },
+  planeador_semanal: { label: "Plan. Semanal", style: "bg-orange-50 text-orange-800" },
+  planeador_mensual: { label: "Plan. Mensual", style: "bg-teal-50 text-teal-800" },
+  planeador_anual: { label: "Plan. Anual", style: "bg-purple-50 text-purple-800" },
 };
 
 interface ResourceListProps {

@@ -1,10 +1,11 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { AREAS, TIPOS_RECURSO, type TipoRecurso } from "@/schemas/pedagogicalSchemas";
+import { ALL_RESOURCE_TYPES, type AnyResourceType } from "@/schemas/allResources";
+import { AREAS } from "@/schemas/pedagogicalSchemas";
 
 export interface ResourceFilterValues {
-  tipoRecurso: TipoRecurso | "";
+  tipoRecurso: AnyResourceType | "";
   grado: string;
   area: string;
   q: string;
@@ -16,11 +17,15 @@ interface ResourceFiltersProps {
   onReset: () => void;
 }
 
-const TIPO_LABELS: Record<TipoRecurso, string> = {
+const TIPO_LABELS: Record<AnyResourceType, string> = {
   planeacion: "Planeación",
   taller: "Taller / Guía",
   rubrica: "Rúbrica",
   dua: "DUA / PIAR",
+  planeador_diario: "Planeador diario",
+  planeador_semanal: "Planeador semanal",
+  planeador_mensual: "Planeador mensual",
+  planeador_anual: "Planeador anual",
 };
 
 const selectClass =
@@ -38,11 +43,11 @@ export function ResourceFilters({ values, onChange, onReset }: ResourceFiltersPr
             className={`${selectClass} mt-1`}
             value={values.tipoRecurso}
             onChange={(e) =>
-              onChange({ ...values, tipoRecurso: e.target.value as TipoRecurso | "" })
+              onChange({ ...values, tipoRecurso: e.target.value as AnyResourceType | "" })
             }
           >
             <option value="">Todos</option>
-            {TIPOS_RECURSO.map((t) => (
+            {ALL_RESOURCE_TYPES.map((t) => (
               <option key={t} value={t}>
                 {TIPO_LABELS[t]}
               </option>

@@ -1,11 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { AuthPanel } from "@/components/AuthPanel";
+import { ErrorState } from "@/components/ErrorState";
+import { LoadingState } from "@/components/LoadingState";
+import { ResourceViewer } from "@/components/ResourceViewer";
 import { CalendarProjectionSummary } from "@/components/planner/CalendarProjectionSummary";
 import { PlannerConfigForm } from "@/components/planner/PlannerConfigForm";
 import { PlannerGuideViewer } from "@/components/planner/PlannerGuideViewer";
+import { useGeneratePlanner } from "@/components/planner/useGeneratePlanner";
 import { useAuthSession } from "@/components/useAuthSession";
 import {
   createDefaultCalendarConfig,
@@ -13,10 +18,16 @@ import {
   type AcademicCalendarConfig,
 } from "@/lib/academicCalendar";
 import { AREAS } from "@/schemas/pedagogicalSchemas";
-import type { PlannerScope } from "@/schemas/plannerSchemas";
+import {
+  scopeToPlannerResourceType,
+  type PlannerScope,
+} from "@/schemas/plannerSchemas";
 
 export default function PlaneadoresPage() {
   const { session, authReady, accessToken, signOut } = useAuthSession();
+  const { loading, error, planner, activeScope, generate, reset } =
+    useGeneratePlanner();
+
   const [grado, setGrado] = useState<number>(1);
   const gradeTouched = useRef(false);
   const [area, setArea] = useState<(typeof AREAS)[number]>("Lenguaje");
@@ -28,6 +39,10 @@ export default function PlaneadoresPage() {
   const [selectedWeekNumber, setSelectedWeekNumber] = useState<number>(6);
   const [selectedDate, setSelectedDate] = useState<string>("2026-02-24");
   const [duracionMinutos, setDuracionMinutos] = useState<number>(60);
+  const [temaEnfoque, setTemaEnfoque] = useState<string>("");
+  const [materialReciclable, setMaterialReciclable] = useState<boolean>(true);
+  const [incluirAdaptacionDUA, setIncluirAdaptacionDUA] = useState<boolean>(true);
+  const [contextoAdicional, setContextoAdicional] = useState<string>("");
 
   useEffect(() => {
     if (!accessToken) return;
@@ -68,6 +83,23 @@ export default function PlaneadoresPage() {
     setScope("anual");
   }
 
+  function handleGenerate() {
+    generate({
+      grado,
+      area,
+      scope,
+      selectedMonth,
+      selectedWeekNumber,
+      selectedDate,
+      duracionMinutos,
+      calendarConfig,
+      materialReciclable,
+      incluirAdaptacionDUA,
+      temaEnfoque: temaEnfoque.trim() || undefined,
+      contextoAdicional: contextoAdicional.trim() || undefined,
+    });
+  }
+
   return (
     <main className="mx-auto w-full max-w-4xl space-y-6">
       <AppHeader email={session?.user.email} onSignOut={signOut} />
@@ -84,6 +116,11 @@ export default function PlaneadoresPage() {
             selectedWeekNumber={selectedWeekNumber}
             selectedDate={selectedDate}
             duracionMinutos={duracionMinutos}
+            temaEnfoque={temaEnfoque}
+            materialReciclable={materialReciclable}
+            incluirAdaptacionDUA={incluirAdaptacionDUA}
+            contextoAdicional={contextoAdicional}
+            loading={loading}
             calendarConfig={calendarConfig}
             projection={projection}
             onChangeGrado={(g) => {
@@ -96,8 +133,13 @@ export default function PlaneadoresPage() {
             onChangeSelectedWeekNumber={setSelectedWeekNumber}
             onChangeSelectedDate={setSelectedDate}
             onChangeDuracionMinutos={setDuracionMinutos}
+            onChangeTemaEnfoque={setTemaEnfoque}
+            onChangeMaterialReciclable={setMaterialReciclable}
+            onChangeIncluirAdaptacionDUA={setIncluirAdaptacionDUA}
+            onChangeContextoAdicional={setContextoAdicional}
             onChangeCalendarConfig={handleCalendarConfigChange}
             onLoadLenguaje1Example={handleLoadLenguaje1Example}
+            onGenerate={handleGenerate}
           />
 
           <CalendarProjectionSummary
@@ -107,6 +149,33 @@ export default function PlaneadoresPage() {
             selectedWeekNumber={selectedWeekNumber}
             selectedDate={selectedDate}
           />
+
+          {loading && (
+            <LoadingState tipoRecurso={scopeToPlannerResourceType(activeScope)} />
+          )}
+          {error && <ErrorState message={error} onRetry={reset} />}
+
+          {planner && (
+            <div className="space-y-3">
+              {planner.id && (
+                <div className="no-print flex justify-end">
+                  <Link
+                    href={`/recursos/${planner.id}`}
+                    className="text-sm font-medium text-indigo-600 underline hover:text-indigo-700"
+                  >
+                    Abrir en detalle / editar →
+                  </Link>
+                </div>
+              )}
+              <ResourceViewer
+                resource={planner}
+                resourceId={planner.id}
+                saved={planner.saved}
+                saveWarning={planner.saveWarning}
+                meta={planner.meta}
+              />
+            </div>
+          )}
 
           <PlannerGuideViewer
             grado={grado}

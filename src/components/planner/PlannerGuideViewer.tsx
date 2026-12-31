@@ -57,9 +57,14 @@ export function PlannerGuideViewer({
               La proyección de calendario escolar ya está calculada arriba con{" "}
               <strong>{projection.summary.totalInstructionalWeeks} semanas lectivas</strong> y{" "}
               <strong>{projection.summary.totalRecessWeeks} semanas de receso</strong>{" "}
-              descontadas. En Fase 1 el ejemplo curricular completo precargado corresponde a{" "}
-              <strong>Grado 1.° · Lenguaje</strong>; la generación automática con IA y guardado
-              para todas las áreas y grados se habilitarán en Fase 2.
+              descontadas. Usa el botón{" "}
+              <strong>Generar planeador con IA</strong> en el formulario superior para crear y
+              guardar tu planeador personalizado para{" "}
+              <strong>
+                {area} · {grado}.° de primaria
+              </strong>
+              . También puedes consultar el ejemplo curricular precargado en{" "}
+              <strong>Grado 1.° · Lenguaje</strong>.
             </p>
           </div>
         </div>

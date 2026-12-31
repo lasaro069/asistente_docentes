@@ -10,15 +10,15 @@ import { ErrorState } from "@/components/ErrorState";
 import { ResourceEditor } from "@/components/ResourceEditor";
 import { ResourceViewer } from "@/components/ResourceViewer";
 import { useAuthSession } from "@/components/useAuthSession";
-import type { GenerateResponse, TipoRecurso } from "@/schemas/pedagogicalSchemas";
+import type { AnyResource, AnyResourceType } from "@/schemas/allResources";
 
 interface StoredResource {
   id: string;
-  resource_type: TipoRecurso;
+  resource_type: AnyResourceType;
   grade: number;
   area: string;
   topic: string;
-  content: GenerateResponse["contenido"];
+  content: AnyResource["contenido"];
 }
 
 function RecursoDetalleContent() {
@@ -57,7 +57,7 @@ function RecursoDetalleContent() {
     Promise.resolve().then(() => loadItem());
   }, [accessToken, id, loadItem]);
 
-  async function handleSave(payload: { topic: string; content: GenerateResponse["contenido"] }) {
+  async function handleSave(payload: { topic: string; content: AnyResource["contenido"] }) {
     if (!accessToken || !item) return;
     setSaving(true);
     setError(null);
@@ -137,7 +137,7 @@ function RecursoDetalleContent() {
                     {
                       tipoRecurso: item.resource_type,
                       contenido: item.content,
-                    } as GenerateResponse
+                    } as AnyResource
                   }
                   saving={saving}
                   onSave={handleSave}
@@ -150,7 +150,7 @@ function RecursoDetalleContent() {
                   {
                     tipoRecurso: item.resource_type,
                     contenido: item.content,
-                  } as GenerateResponse
+                  } as AnyResource
                 }
                 resourceId={item.id}
                 saved={true}

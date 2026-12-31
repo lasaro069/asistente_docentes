@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GenerateResponse } from "@/schemas/pedagogicalSchemas";
+import type { AnyResource } from "@/schemas/allResources";
 import { generateDocxBuffer } from "./docxExporter";
 import { buildExportFilename } from "./exportMetadata";
 import { generatePdfBytes } from "./pdfExporter";
@@ -18,7 +18,17 @@ const ACTIVIDAD_SAMPLE = {
   materiales: ["Tapas de botellas", "Cartón"],
 };
 
-const SAMPLES: GenerateResponse[] = [
+const CALENDARIO_SAMPLE = {
+  academicYear: 2026,
+  weeklyHours: 5,
+  totalInstructionalWeeks: 40,
+  totalRecessWeeks: 5,
+  dateRangeLabel: "19 ene – 27 nov",
+  recessSummary: ["Semana Santa (1 sem.)", "Mitad de año (3 sem.)"],
+  scopeLabel: "Proyección 2026",
+};
+
+const SAMPLES: AnyResource[] = [
   {
     tipoRecurso: "planeacion",
     contenido: {
@@ -85,6 +95,157 @@ const SAMPLES: GenerateResponse[] = [
       area: "Matemáticas",
       adaptaciones: DUA_SAMPLE,
       actividadesBajoCosto: [ACTIVIDAD_SAMPLE],
+    },
+  },
+  {
+    tipoRecurso: "planeador_diario",
+    contenido: {
+      titulo: "Planeador Diario de Fracciones",
+      grado: 3,
+      area: "Matemáticas",
+      fecha: "2026-02-24",
+      semanaLectiva: 6,
+      periodo: 1,
+      duracionMinutos: 60,
+      tema: "Fracciones",
+      matrizArticulacionMEN: {
+        ebc: "Pensamiento numérico",
+        dba: "Interpreta fracciones",
+        evidenciaDba: "Representa medios",
+        mallaDidactica: "Concreto a simbólico",
+      },
+      planeacion: {
+        titulo: "Fracciones",
+        area: "Matemáticas",
+        grado: 3,
+        tema: "Fracciones",
+        duracionMinutos: 60,
+        dba: ["Interpreta fracciones"],
+        estandarBasico: "Pensamiento numérico",
+        objetivoAprendizaje: "Identificar medios",
+        competencias: ["Razonamiento"],
+        fases: {
+          exploracion: ACTIVIDAD_SAMPLE,
+          estructuracion: ACTIVIDAD_SAMPLE,
+          practica: ACTIVIDAD_SAMPLE,
+          transferencia: ACTIVIDAD_SAMPLE,
+          valoracion: ACTIVIDAD_SAMPLE,
+        },
+        materialesBajoCosto: ["Cartón"],
+        adaptacionesDUA: DUA_SAMPLE,
+        evidenciasAprendizaje: ["Resuelve guía"],
+      },
+      rubricaSIEE: {
+        titulo: "Rúbrica SIEE",
+        grado: 3,
+        area: "Matemáticas",
+        criterios: [
+          {
+            criterio: "Comprensión",
+            superior: "Excelente",
+            alto: "Sobresaliente",
+            basico: "Aceptable",
+            bajo: "Requiere apoyo",
+          },
+        ],
+      },
+      calendario: CALENDARIO_SAMPLE,
+    },
+  },
+  {
+    tipoRecurso: "planeador_semanal",
+    contenido: {
+      titulo: "Planeador Semanal",
+      grado: 3,
+      area: "Matemáticas",
+      numeroSemanaLectiva: 6,
+      periodo: 1,
+      rangoFechas: "23 feb – 27 feb",
+      horasSemanales: 5,
+      unidad: "Fracciones",
+      metaSemanal: "Comprender fracciones simples",
+      factoresEbc: ["Pensamiento numérico"],
+      dba: ["DBA 1"],
+      sesiones: [
+        {
+          diaNumero: 1,
+          diaNombre: "Lunes",
+          focoMalla: "Concreto",
+          tema: "Medios",
+          actividadCentral: "Doblar papel",
+          evidenciaDiaria: "Representa medios",
+        },
+      ],
+      materialesBajoCosto: ["Papel"],
+      adaptacionesDUA: DUA_SAMPLE,
+      evaluacionFormativaSemanal: "Lista de chequeo",
+      calendario: CALENDARIO_SAMPLE,
+    },
+  },
+  {
+    tipoRecurso: "planeador_mensual",
+    contenido: {
+      titulo: "Planeador Mensual",
+      grado: 3,
+      area: "Matemáticas",
+      mesClave: "2026-10",
+      mesNombre: "Octubre 2026",
+      semanasLectivasMes: 3,
+      horasMes: 15,
+      recesosDescontados: ["Receso de octubre"],
+      propositoMensual: "Consolidar fracciones",
+      factoresEbc: ["Pensamiento numérico"],
+      dba: ["DBA 1"],
+      semanas: [
+        {
+          numeroSemanaLectiva: 32,
+          periodo: 4,
+          rangoFechas: "12 oct – 16 oct",
+          unidadTema: "Fracciones",
+          enfasisMalla: "Pictórico",
+          actividadesClave: ["Taller práctico"],
+          evidenciaSemanal: "Resuelve problemas",
+        },
+      ],
+      materialesBajoCosto: ["Tapas"],
+      adaptacionesDUA: DUA_SAMPLE,
+      productoMensual: "Álbum de fracciones",
+      calendario: CALENDARIO_SAMPLE,
+    },
+  },
+  {
+    tipoRecurso: "planeador_anual",
+    contenido: {
+      titulo: "Planeador Anual 2026",
+      grado: 3,
+      area: "Matemáticas",
+      anioLectivo: 2026,
+      intensidadHorariaSemanal: 5,
+      totalSemanasLectivas: 40,
+      totalHorasAnuales: 200,
+      marcoNormativo: ["Ley 115 de 1994"],
+      enfoqueAnual: "Resolución de problemas",
+      ebcCiclo: [{ factor: "Numérico", enunciadoCiclo: "Resuelve problemas aditivos" }],
+      dbaAnuales: [{ codigo: "DBA 1", enunciado: "Usa fracciones", periodos: [1, 2] }],
+      periodos: [
+        {
+          numero: 1,
+          semanasLectivas: 10,
+          rangoFechas: "19 ene – 27 mar",
+          recesosDescontados: [],
+          ejeIntegrador: "Números en contexto",
+          preguntaOrientadora: "¿Cómo contamos?",
+          factoresEbc: ["Numérico"],
+          dbaCodigos: ["DBA 1"],
+          enfasisMalla: "Concreto a simbólico",
+          unidadesClave: ["Unidad 1"],
+          productoPeriodo: "Cartilla",
+          criterioEvaluacionSIEE: "Rúbrica SIEE",
+        },
+      ],
+      estrategiaDUAAnual: "Múltiples formas de representación",
+      materialesBajoCostoAnuales: ["Tapas plásticas"],
+      calendario: CALENDARIO_SAMPLE,
     },
   },
 ];

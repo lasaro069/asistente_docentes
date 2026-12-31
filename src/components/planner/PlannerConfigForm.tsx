@@ -1,6 +1,7 @@
 "use client";
 
-import { RotateCcw, Sparkles } from "lucide-react";
+import type { FormEvent } from "react";
+import { RotateCcw, Sparkles, Wand2 } from "lucide-react";
 import {
   createDefaultCalendarConfig,
   formatSpanishDateRange,
@@ -20,6 +21,11 @@ interface PlannerConfigFormProps {
   selectedWeekNumber: number;
   selectedDate: string;
   duracionMinutos: number;
+  temaEnfoque: string;
+  materialReciclable: boolean;
+  incluirAdaptacionDUA: boolean;
+  contextoAdicional: string;
+  loading: boolean;
   calendarConfig: AcademicCalendarConfig;
   projection: ProjectedCalendar;
   onChangeGrado: (grado: number) => void;
@@ -29,8 +35,13 @@ interface PlannerConfigFormProps {
   onChangeSelectedWeekNumber: (weekNumber: number) => void;
   onChangeSelectedDate: (date: string) => void;
   onChangeDuracionMinutos: (minutes: number) => void;
+  onChangeTemaEnfoque: (tema: string) => void;
+  onChangeMaterialReciclable: (value: boolean) => void;
+  onChangeIncluirAdaptacionDUA: (value: boolean) => void;
+  onChangeContextoAdicional: (value: string) => void;
   onChangeCalendarConfig: (next: AcademicCalendarConfig) => void;
   onLoadLenguaje1Example: () => void;
+  onGenerate: () => void;
 }
 
 const SCOPE_OPTIONS: Array<{
@@ -55,6 +66,11 @@ export function PlannerConfigForm({
   selectedWeekNumber,
   selectedDate,
   duracionMinutos,
+  temaEnfoque,
+  materialReciclable,
+  incluirAdaptacionDUA,
+  contextoAdicional,
+  loading,
   calendarConfig,
   projection,
   onChangeGrado,
@@ -64,8 +80,13 @@ export function PlannerConfigForm({
   onChangeSelectedWeekNumber,
   onChangeSelectedDate,
   onChangeDuracionMinutos,
+  onChangeTemaEnfoque,
+  onChangeMaterialReciclable,
+  onChangeIncluirAdaptacionDUA,
+  onChangeContextoAdicional,
   onChangeCalendarConfig,
   onLoadLenguaje1Example,
+  onGenerate,
 }: PlannerConfigFormProps) {
   const instructionalWeeks = projection.weeks.filter(
     (w) => w.kind === "instructional" && w.instructionalWeekNumber !== null,
@@ -128,8 +149,16 @@ export function PlannerConfigForm({
     });
   }
 
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    onGenerate();
+  }
+
   return (
-    <section className="no-print space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <form
+      onSubmit={handleSubmit}
+      className="no-print space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900">
@@ -434,6 +463,62 @@ export function PlannerConfigForm({
           </div>
         </div>
       </div>
-    </section>
+
+      <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+        <label className="block text-sm font-medium text-slate-700">
+          Tema o enfoque curricular (opcional)
+          <input
+            type="text"
+            maxLength={200}
+            placeholder="Ej. Lectura comprensiva de fábulas, fracciones equivalentes…"
+            className={`${inputClass} mt-1`}
+            value={temaEnfoque}
+            onChange={(e) => onChangeTemaEnfoque(e.target.value)}
+          />
+        </label>
+
+        <div className="flex flex-wrap gap-6 text-sm text-slate-700">
+          <label className="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={materialReciclable}
+              onChange={(e) => onChangeMaterialReciclable(e.target.checked)}
+            />
+            Priorizar material reciclable o de bajo costo
+          </label>
+          <label className="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={incluirAdaptacionDUA}
+              onChange={(e) => onChangeIncluirAdaptacionDUA(e.target.checked)}
+            />
+            Incluir adaptaciones DUA y ajustes PIAR
+          </label>
+        </div>
+
+        <label className="block text-sm font-medium text-slate-700">
+          Contexto adicional del aula (opcional)
+          <textarea
+            rows={2}
+            maxLength={1000}
+            placeholder="Ej. Grupo rural multigrado, 2 estudiantes con apoyo visual…"
+            className={`${inputClass} mt-1`}
+            value={contextoAdicional}
+            onChange={(e) => onChangeContextoAdicional(e.target.value)}
+          />
+        </label>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+        >
+          <Wand2 className="h-4 w-4" aria-hidden="true" />
+          {loading
+            ? `Generando planeador ${scope}…`
+            : `Generar planeador ${scope} con IA`}
+        </button>
+      </div>
+    </form>
   );
 }

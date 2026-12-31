@@ -11,13 +11,19 @@ import {
   TextRun,
   WidthType,
 } from "docx";
+import type { AnyResource } from "@/schemas/allResources";
 import type {
   Dua,
-  GenerateResponse,
   Planeacion,
   Rubrica,
   Taller,
 } from "@/schemas/pedagogicalSchemas";
+import type {
+  PlaneadorAnual,
+  PlaneadorDiario,
+  PlaneadorMensual,
+  PlaneadorSemanal,
+} from "@/schemas/plannerSchemas";
 import {
   formatExportDate,
   RESOURCE_TYPE_LABELS,
@@ -275,9 +281,277 @@ function buildDuaChildren(data: Dua, meta: ExportDocumentMetadata) {
   ];
 }
 
-/** Genera un documento .docx estructurado para cualquiera de los 4 tipos de recurso. */
+function buildPlannerCalendarParagraphs(
+  calendario: PlaneadorDiario["calendario"],
+): Paragraph[] {
+  const parts: Paragraph[] = [
+    bodyParagraph(
+      `Proyección escolar ${calendario.academicYear}: ${calendario.scopeLabel} · ${calendario.totalInstructionalWeeks} semanas lectivas (${calendario.weeklyHours} h/sem) · ${calendario.totalRecessWeeks} semanas de receso descontadas.`,
+    ),
+  ];
+  if (calendario.recessSummary.length > 0) {
+    parts.push(
+      bodyParagraph(`Recesos descontados: ${calendario.recessSummary.join(" | ")}`),
+    );
+  }
+  return parts;
+}
+
+function buildPlaneadorDiarioChildren(data: PlaneadorDiario, meta: ExportDocumentMetadata) {
+  const fasesMeta = [
+    ["exploracion", "1. Exploración"],
+    ["estructuracion", "2. Estructuración"],
+    ["practica", "3. Práctica"],
+    ["transferencia", "4. Transferencia"],
+    ["valoracion", "5. Valoración"],
+  ] as const;
+
+  const faseRows = [
+    new TableRow({
+      children: [
+        headerCell("Fase", 22),
+        headerCell("Actividad y desarrollo", 50),
+        headerCell("Duración", 10),
+        headerCell("Materiales", 18),
+      ],
+    }),
+    ...fasesMeta.map(([key, label]) => {
+      const f = data.planeacion.fases[key];
+      return new TableRow({
+        children: [
+          textCell(`${label}\n${f.titulo}`, true, 22),
+          textCell(f.descripcion, false, 50),
+          textCell(`${f.duracionMinutos} min`, false, 10),
+          textCell(f.materiales.join(", ") || "—", false, 18),
+        ],
+      });
+    }),
+  ];
+
+  const rubricaRows = [
+    new TableRow({
+      children: [
+        headerCell("Criterio", 20),
+        headerCell("Superior", 20),
+        headerCell("Alto", 20),
+        headerCell("Básico", 20),
+        headerCell("Bajo", 20),
+      ],
+    }),
+    ...data.rubricaSIEE.criterios.map(
+      (c) =>
+        new TableRow({
+          children: [
+            textCell(c.criterio, true, 20),
+            textCell(c.superior, false, 20),
+            textCell(c.alto, false, 20),
+            textCell(c.basico, false, 20),
+            textCell(c.bajo, false, 20),
+          ],
+        }),
+    ),
+  ];
+
+  return [
+    ...buildHeaderSection(data.titulo, RESOURCE_TYPE_LABELS.planeador_diario, meta),
+    ...buildPlannerCalendarParagraphs(data.calendario),
+    bodyParagraph(
+      `Fecha: ${data.fecha}  |  Periodo: ${data.periodo}  |  Duración: ${data.duracionMinutos} min`,
+    ),
+    heading("Matriz de articulación MEN"),
+    bodyParagraph(`EBC: ${data.matrizArticulacionMEN.ebc}`),
+    bodyParagraph(`DBA: ${data.matrizArticulacionMEN.dba}`),
+    bodyParagraph(`Evidencia DBA: ${data.matrizArticulacionMEN.evidenciaDba}`),
+    bodyParagraph(`Malla de Aprendizaje: ${data.matrizArticulacionMEN.mallaDidactica}`),
+    heading("Objetivo de aprendizaje"),
+    bodyParagraph(data.planeacion.objetivoAprendizaje),
+    heading("Secuencia didáctica (5 fases)"),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: TABLE_BORDERS,
+      rows: faseRows,
+    }),
+    heading("Materiales reciclables / de bajo costo"),
+    ...bulletList(data.planeacion.materialesBajoCosto),
+    ...buildDuaSection(data.planeacion.adaptacionesDUA),
+    heading("Evidencias de aprendizaje"),
+    ...bulletList(data.planeacion.evidenciasAprendizaje),
+    heading("Rúbrica de evaluación formativa (Decreto 1290 / SIEE)"),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: TABLE_BORDERS,
+      rows: rubricaRows,
+    }),
+  ];
+}
+
+function buildPlaneadorSemanalChildren(data: PlaneadorSemanal, meta: ExportDocumentMetadata) {
+  const sessionRows = [
+    new TableRow({
+      children: [
+        headerCell("Día", 12),
+        headerCell("Foco Malla", 18),
+        headerCell("Tema", 18),
+        headerCell("Actividad central", 30),
+        headerCell("Evidencia diaria", 22),
+      ],
+    }),
+    ...data.sesiones.map(
+      (s) =>
+        new TableRow({
+          children: [
+            textCell(s.diaNombre, true, 12),
+            textCell(s.focoMalla, false, 18),
+            textCell(s.tema, false, 18),
+            textCell(s.actividadCentral, false, 30),
+            textCell(s.evidenciaDiaria, false, 22),
+          ],
+        }),
+    ),
+  ];
+
+  return [
+    ...buildHeaderSection(data.titulo, RESOURCE_TYPE_LABELS.planeador_semanal, meta),
+    ...buildPlannerCalendarParagraphs(data.calendario),
+    bodyParagraph(
+      `Semana lectiva ${data.numeroSemanaLectiva} (${data.rangoFechas})  |  Periodo ${data.periodo}  |  ${data.horasSemanales} h/semana`,
+    ),
+    heading(`Unidad: ${data.unidad}`),
+    bodyParagraph(data.metaSemanal),
+    heading("Factores EBC"),
+    ...bulletList(data.factoresEbc),
+    heading("Derechos Básicos de Aprendizaje (DBA)"),
+    ...bulletList(data.dba),
+    heading("Sesiones de la semana"),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: TABLE_BORDERS,
+      rows: sessionRows,
+    }),
+    heading("Materiales de bajo costo"),
+    ...bulletList(data.materialesBajoCosto),
+    ...buildDuaSection(data.adaptacionesDUA),
+    heading("Evaluación formativa semanal"),
+    bodyParagraph(data.evaluacionFormativaSemanal),
+  ];
+}
+
+function buildPlaneadorMensualChildren(data: PlaneadorMensual, meta: ExportDocumentMetadata) {
+  const weekRows = [
+    new TableRow({
+      children: [
+        headerCell("Semana", 14),
+        headerCell("Unidad / Tema", 22),
+        headerCell("Énfasis Malla", 20),
+        headerCell("Actividades clave", 26),
+        headerCell("Evidencia semanal", 18),
+      ],
+    }),
+    ...data.semanas.map(
+      (w) =>
+        new TableRow({
+          children: [
+            textCell(`Sem. ${w.numeroSemanaLectiva} (P${w.periodo})\n${w.rangoFechas}`, true, 14),
+            textCell(w.unidadTema, false, 22),
+            textCell(w.enfasisMalla, false, 20),
+            textCell(w.actividadesClave.join(" · "), false, 26),
+            textCell(w.evidenciaSemanal, false, 18),
+          ],
+        }),
+    ),
+  ];
+
+  return [
+    ...buildHeaderSection(data.titulo, RESOURCE_TYPE_LABELS.planeador_mensual, meta),
+    ...buildPlannerCalendarParagraphs(data.calendario),
+    bodyParagraph(
+      `Mes: ${data.mesNombre}  |  Semanas lectivas reales: ${data.semanasLectivasMes} (${data.horasMes} h)  |  Recesos descontados: ${data.recesosDescontados.join(", ") || "Ninguno"}`,
+    ),
+    heading("Propósito mensual"),
+    bodyParagraph(data.propositoMensual),
+    heading("Factores EBC"),
+    ...bulletList(data.factoresEbc),
+    heading("Derechos Básicos de Aprendizaje (DBA)"),
+    ...bulletList(data.dba),
+    heading("Distribución por semanas lectivas"),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: TABLE_BORDERS,
+      rows: weekRows,
+    }),
+    heading("Materiales de bajo costo"),
+    ...bulletList(data.materialesBajoCosto),
+    ...buildDuaSection(data.adaptacionesDUA),
+    heading("Producto mensual"),
+    bodyParagraph(data.productoMensual),
+  ];
+}
+
+function buildPlaneadorAnualChildren(data: PlaneadorAnual, meta: ExportDocumentMetadata) {
+  const periodRows = [
+    new TableRow({
+      children: [
+        headerCell("Periodo", 14),
+        headerCell("Eje y pregunta", 24),
+        headerCell("DBA / EBC / Malla", 26),
+        headerCell("Unidades clave", 18),
+        headerCell("Producto y SIEE", 18),
+      ],
+    }),
+    ...data.periodos.map(
+      (p) =>
+        new TableRow({
+          children: [
+            textCell(
+              `Periodo ${p.numero}\n${p.semanasLectivas} sem.\n${p.rangoFechas}${p.recesosDescontados.length > 0 ? `\nDescuenta: ${p.recesosDescontados.join(", ")}` : ""}`,
+              true,
+              14,
+            ),
+            textCell(`${p.ejeIntegrador}\n\n${p.preguntaOrientadora}`, false, 24),
+            textCell(
+              `DBA: ${p.dbaCodigos.join(", ")}\nEBC: ${p.factoresEbc.join(", ")}\nMalla: ${p.enfasisMalla}`,
+              false,
+              26,
+            ),
+            textCell(p.unidadesClave.join("\n"), false, 18),
+            textCell(`${p.productoPeriodo}\n\nSIEE: ${p.criterioEvaluacionSIEE}`, false, 18),
+          ],
+        }),
+    ),
+  ];
+
+  return [
+    ...buildHeaderSection(data.titulo, RESOURCE_TYPE_LABELS.planeador_anual, meta),
+    ...buildPlannerCalendarParagraphs(data.calendario),
+    bodyParagraph(
+      `Año lectivo ${data.anioLectivo}  |  ${data.totalSemanasLectivas} semanas lectivas  |  ${data.totalHorasAnuales} horas anuales (${data.intensidadHorariaSemanal} h/sem)`,
+    ),
+    heading("Marco normativo"),
+    ...bulletList(data.marcoNormativo),
+    heading("Enfoque anual del área"),
+    bodyParagraph(data.enfoqueAnual),
+    heading("Estándares Básicos de Competencias (EBC del ciclo)"),
+    ...bulletList(data.ebcCiclo.map((e) => `${e.factor}: ${e.enunciadoCiclo}`)),
+    heading("Derechos Básicos de Aprendizaje (DBA)"),
+    ...bulletList(
+      data.dbaAnuales.map((d) => `${d.codigo} (Periodos ${d.periodos.join(", ")}): ${d.enunciado}`),
+    ),
+    heading("Matriz anual por periodos"),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: TABLE_BORDERS,
+      rows: periodRows,
+    }),
+    heading("Estrategia DUA / PIAR anual"),
+    bodyParagraph(data.estrategiaDUAAnual),
+    heading("Materiales de bajo costo sugeridos"),
+    ...bulletList(data.materialesBajoCostoAnuales),
+  ];
+}
+
+/** Genera un documento .docx estructurado para cualquiera de los 8 tipos de recurso. */
 export async function generateDocxBuffer(
-  resource: GenerateResponse,
+  resource: AnyResource,
   metadata: ExportDocumentMetadata,
 ): Promise<Buffer> {
   let children: Array<Paragraph | Table>;
@@ -293,6 +567,18 @@ export async function generateDocxBuffer(
       break;
     case "dua":
       children = buildDuaChildren(resource.contenido, metadata);
+      break;
+    case "planeador_diario":
+      children = buildPlaneadorDiarioChildren(resource.contenido, metadata);
+      break;
+    case "planeador_semanal":
+      children = buildPlaneadorSemanalChildren(resource.contenido, metadata);
+      break;
+    case "planeador_mensual":
+      children = buildPlaneadorMensualChildren(resource.contenido, metadata);
+      break;
+    case "planeador_anual":
+      children = buildPlaneadorAnualChildren(resource.contenido, metadata);
       break;
   }
 
