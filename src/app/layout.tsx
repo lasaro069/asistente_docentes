@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import { ReferentesAside } from "@/components/ReferentesAside";
 import "./globals.css";
 
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 lg:flex-row lg:items-start print:block print:max-w-none print:p-0">
           <div className="min-w-0 flex-1">{children}</div>
-          <ReferentesAside />
+          <Suspense fallback={null}>
+            <ReferentesAside />
+          </Suspense>
         </div>
       </body>
     </html>

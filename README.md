@@ -51,6 +51,14 @@ Aplicación web Full-Stack para docentes de educación inicial, preescolar (Prej
 - `npm test` — Suite de pruebas unitarias e integración con Vitest.
 - `npm run build` — Compilación de producción (`standalone`).
 
+## Despliegue en Vercel
+
+1. Configura en Vercel las variables de entorno de servidor y cliente:
+   - `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `GCP_PROJECT_ID`, `GCP_LOCATION` (`global` recomendado) y `GCP_SERVICE_ACCOUNT_JSON` (JSON crudo o Base64 de la cuenta de servicio con rol `roles/aiplatform.user`)
+   - *(Opcional)* `VERTEX_AI_MODEL` (`gemini-3.8-flash`)
+2. En Supabase (**Authentication → URL Configuration**), agrega tu dominio de producción y `https://tu-dominio.vercel.app/restablecer-contrasena` en **Redirect URLs**.
+
 ## Despliegue en Google Cloud Run
 
 El repositorio incluye `Dockerfile` y `.dockerignore` listos para Cloud Run, además del endpoint `GET /api/health`.
