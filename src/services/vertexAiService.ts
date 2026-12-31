@@ -11,7 +11,7 @@ import {
   type TipoRecurso,
 } from "@/schemas/pedagogicalSchemas";
 
-const MODEL_NAME = "gemini-2.5-flash";
+const MODEL_NAME = process.env.VERTEX_AI_MODEL ?? "gemini-3.8-flash";
 
 const SYSTEM_PROMPT = `Eres un asistente pedagógico experto en educación primaria colombiana (grados 1.° a 5.°).
 Alineas todo el contenido con los Derechos Básicos de Aprendizaje (DBA) del Ministerio de Educación Nacional y los Estándares Básicos de Competencias.
@@ -145,7 +145,7 @@ let vertex: VertexAI | null = null;
 
 function getVertex(): VertexAI {
   const project = process.env.GCP_PROJECT_ID;
-  const location = process.env.GCP_LOCATION ?? "us-central1";
+  const location = process.env.GCP_LOCATION ?? "global";
   if (!project) {
     throw new AppError(
       "Falta configurar GCP_PROJECT_ID en el servidor.",
@@ -153,7 +153,13 @@ function getVertex(): VertexAI {
       "CONFIG_ERROR",
     );
   }
-  if (!vertex) vertex = new VertexAI({ project, location });
+  if (!vertex) {
+    vertex = new VertexAI({
+      project,
+      location,
+      apiEndpoint: location === "global" ? "aiplatform.googleapis.com" : undefined,
+    });
+  }
   return vertex;
 }
 
