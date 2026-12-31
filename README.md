@@ -5,11 +5,8 @@ Aplicación web Full-Stack para docentes de educación primaria en Colombia (gra
 ## Capacidades principales
 
 - **Generación con IA estructurada (Vertex AI):**
-  - Planeaciones de clase en 5 fases (*Exploración, Estructuración, Práctica, Transferencia y Valoración*).
-  - Talleres y guías imprimibles para estudiantes.
-  - Rúbricas de evaluación (*Superior, Alto, Básico, Bajo* — Decreto 1290 / SIEE).
-  - Adaptaciones DUA / PIAR y actividades con material reciclable o de bajo costo.
-  - **Planeadores curriculares multinivel (`/planeadores` y `/api/planners/generate`):** generación diaria, semanal, mensual y anual con proyección de calendario escolar colombiano (40 semanas lectivas, descuento automático de Semana Santa, mitad de año y receso de octubre).
+  - **Materiales de aula (`/`):** talleres y guías imprimibles para estudiantes, rúbricas de evaluación (*Superior, Alto, Básico, Bajo* — Decreto 1290 / SIEE) y adaptaciones DUA / PIAR con material reciclable o de bajo costo.
+  - **Planeadores curriculares (`/planeadores` y `/api/planners/generate`):** generación diaria, semanal, mensual y anual con proyección de calendario escolar colombiano (40 semanas lectivas, descuento automático de Semana Santa, mitad de año y receso de octubre).
 - **Biblioteca personal del docente:** historial persistente en PostgreSQL (Supabase) con Row Level Security, filtros por tipo/grado/área, búsqueda por tema, edición controlada y eliminación.
 - **Exportación lista para el aula:** descarga en **PDF**, **DOCX** e impresión directa desde el navegador (`@media print`).
 - **Perfil docente:** nombre completo, institución educativa y grado predeterminado integrados en los encabezados de exportación y en el generador.

@@ -67,10 +67,7 @@ export default function Home() {
             </div>
           )}
           <ResourceViewer
-            resource={{
-              tipoRecurso: resource.tipoRecurso,
-              contenido: resource.contenido,
-            } as Parameters<typeof ResourceViewer>[0]["resource"]}
+            resource={resource}
             resourceId={resource.id}
             saved={resource.saved}
             meta={resource.meta}
