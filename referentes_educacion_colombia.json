@@ -1,0 +1,315 @@
+{
+  "metadata": {
+    "proyecto": "asistente_docentes",
+    "titulo": "Documentos Rectores de la Educación Preescolar y Básica Primaria en Colombia",
+    "pais": "Colombia",
+    "entidad_rectora": "Ministerio de Educación Nacional (MEN)",
+    "niveles": [
+      "Preescolar (Educación Inicial)",
+      "Básica Primaria (1° a 5°)"
+    ],
+    "version": "1.0.0",
+    "dominios_oficiales_busqueda": [
+      "mineducacion.gov.co",
+      "colombiaaprende.edu.co",
+      "funcionpublica.gov.co",
+      "suin-juriscol.gov.co"
+    ]
+  },
+  "marco_normativo": [
+    {
+      "id": "constitucion-1991-art-67",
+      "nombre": "Constitución Política de Colombia de 1991 (Artículo 67)",
+      "tipo": "Norma Constitucional",
+      "anio": 1991,
+      "descripcion": "Establece la educación como un derecho de la persona y un servicio público con función social.",
+      "busqueda": {
+        "query": "Constitución Política de Colombia 1991 artículo 67 educación site:funcionpublica.gov.co OR site:suin-juriscol.gov.co",
+        "url": "https://www.google.com/search?q=Constituci%C3%B3n+Pol%C3%ADtica+de+Colombia+1991+art%C3%ADculo+67+educaci%C3%B3n+site%3Afuncionpublica.gov.co+OR+site%3Asuin-juriscol.gov.co"
+      }
+    },
+    {
+      "id": "ley-115-1994",
+      "nombre": "Ley 115 de 1994 (Ley General de Educación)",
+      "tipo": "Ley",
+      "anio": 1994,
+      "descripcion": "Define la estructura del servicio educativo, los fines de la educación, los objetivos específicos de preescolar y básica primaria, y las áreas obligatorias y fundamentales.",
+      "busqueda": {
+        "query": "Ley 115 de 1994 Ley General de Educación Colombia site:funcionpublica.gov.co OR site:mineducacion.gov.co",
+        "url": "https://www.google.com/search?q=Ley+115+de+1994+Ley+General+de+Educaci%C3%B3n+Colombia+site%3Afuncionpublica.gov.co+OR+site%3Amineducacion.gov.co"
+      }
+    },
+    {
+      "id": "decreto-1075-2015",
+      "nombre": "Decreto 1075 de 2015 (Decreto Único Reglamentario del Sector Educación - DURSE)",
+      "tipo": "Decreto Único Reglamentario",
+      "anio": 2015,
+      "descripcion": "Compila toda la reglamentación vigente del sector educativo en Colombia.",
+      "decretos_compilados_clave": [
+        {
+          "id": "decreto-1860-1994",
+          "nombre": "Decreto 1860 de 1994",
+          "enfoque": "Organización pedagógica, PEI, plan de estudios y gobierno escolar.",
+          "busqueda": {
+            "query": "Decreto 1860 de 1994 compilado Decreto 1075 de 2015 site:mineducacion.gov.co OR site:funcionpublica.gov.co",
+            "url": "https://www.google.com/search?q=Decreto+1860+de+1994+compilado+Decreto+1075+de+2015+site%3Amineducacion.gov.co+OR+site%3Afuncionpublica.gov.co"
+          }
+        },
+        {
+          "id": "decreto-2247-1997",
+          "nombre": "Decreto 2247 de 1997",
+          "enfoque": "Normas relativas a la prestación del servicio educativo en el nivel preescolar.",
+          "busqueda": {
+            "query": "Decreto 2247 de 1997 preescolar Colombia site:mineducacion.gov.co OR site:funcionpublica.gov.co",
+            "url": "https://www.google.com/search?q=Decreto+2247+de+1997+preescolar+Colombia+site%3Amineducacion.gov.co+OR+site%3Afuncionpublica.gov.co"
+          }
+        },
+        {
+          "id": "decreto-1290-2009",
+          "nombre": "Decreto 1290 de 2009",
+          "enfoque": "Evaluación del aprendizaje y promoción de los estudiantes en básica y media.",
+          "busqueda": {
+            "query": "Decreto 1290 de 2009 evaluación aprendizaje Colombia site:mineducacion.gov.co OR site:funcionpublica.gov.co",
+            "url": "https://www.google.com/search?q=Decreto+1290+de+2009+evaluaci%C3%B3n+aprendizaje+Colombia+site%3Amineducacion.gov.co+OR+site%3Afuncionpublica.gov.co"
+          }
+        },
+        {
+          "id": "decreto-1421-2017",
+          "nombre": "Decreto 1421 de 2017",
+          "enfoque": "Atención educativa a la población con discapacidad (DUA y PIAR).",
+          "busqueda": {
+            "query": "Decreto 1421 de 2017 educación inclusiva PIAR DUA site:mineducacion.gov.co OR site:funcionpublica.gov.co",
+            "url": "https://www.google.com/search?q=Decreto+1421+de+2017+educaci%C3%B3n+inclusiva+PIAR+DUA+site%3Amineducacion.gov.co+OR+site%3Afuncionpublica.gov.co"
+          }
+        }
+      ],
+      "busqueda": {
+        "query": "Decreto 1075 de 2015 DURSE Colombia site:funcionpublica.gov.co OR site:suin-juriscol.gov.co",
+        "url": "https://www.google.com/search?q=Decreto+1075+de+2015+DURSE+Colombia+site%3Afuncionpublica.gov.co+OR+site%3Asuin-juriscol.gov.co"
+      }
+    },
+    {
+      "id": "ley-1804-2016",
+      "nombre": "Ley 1804 de 2016",
+      "tipo": "Ley",
+      "anio": 2016,
+      "descripcion": "Política de Estado para el Desarrollo Integral de la Primera Infancia (De Cero a Siempre).",
+      "busqueda": {
+        "query": "Ley 1804 de 2016 De Cero a Siempre Colombia site:funcionpublica.gov.co OR site:suin-juriscol.gov.co",
+        "url": "https://www.google.com/search?q=Ley+1804+de+2016+De+Cero+a+Siempre+Colombia+site%3Afuncionpublica.gov.co+OR+site%3Asuin-juriscol.gov.co"
+      }
+    },
+    {
+      "id": "decreto-1411-2022",
+      "nombre": "Decreto 1411 de 2022",
+      "tipo": "Decreto",
+      "anio": 2022,
+      "descripcion": "Reglamenta la prestación del servicio de educación inicial (prejardín, jardín y transición) en el marco de la atención integral.",
+      "busqueda": {
+        "query": "Decreto 1411 de 2022 educación inicial Colombia site:funcionpublica.gov.co OR site:mineducacion.gov.co",
+        "url": "https://www.google.com/search?q=Decreto+1411+de+2022+educaci%C3%B3n+inicial+Colombia+site%3Afuncionpublica.gov.co+OR+site%3Amineducacion.gov.co"
+      }
+    }
+  ],
+  "referentes_preescolar": {
+    "enfoque": "Desarrollo integral y experiencias pedagógicas (no por asignaturas tradicionales).",
+    "documentos": [
+      {
+        "id": "bases-curriculares-inicial",
+        "nombre": "Bases Curriculares para la Educación Inicial y Preescolar",
+        "descripcion": "Referente central para orientar la organización curricular y pedagógica (el qué, el por qué y el cómo).",
+        "busqueda": {
+          "query": "\"Bases Curriculares para la Educación Inicial y Preescolar\" MEN Colombia PDF site:mineducacion.gov.co OR site:colombiaaprende.edu.co",
+          "url": "https://www.google.com/search?q=%22Bases+Curriculares+para+la+Educaci%C3%B3n+Inicial+y+Preescolar%22+MEN+Colombia+PDF+site%3Amineducacion.gov.co+OR+site%3Acolombiaaprende.edu.co"
+        }
+      },
+      {
+        "id": "orientaciones-pedagogicas-20-25",
+        "nombre": "Serie de Orientaciones Pedagógicas para la Educación Inicial (Documentos 20 al 25)",
+        "descripcion": "Definen el sentido de la educación inicial, las cuatro actividades rectoras de la primera infancia y el seguimiento al desarrollo integral.",
+        "subdocumentos": [
+          {
+            "numero": 20,
+            "titulo": "Sentido de la educación inicial",
+            "actividad_rectora": false,
+            "busqueda_url": "https://www.google.com/search?q=Documento+20+Sentido+de+la+educaci%C3%B3n+inicial+MEN+Colombia+PDF"
+          },
+          {
+            "numero": 21,
+            "titulo": "El arte en la educación inicial",
+            "actividad_rectora": true,
+            "busqueda_url": "https://www.google.com/search?q=Documento+21+El+arte+en+la+educaci%C3%B3n+inicial+MEN+Colombia+PDF"
+          },
+          {
+            "numero": 22,
+            "titulo": "El juego en la educación inicial",
+            "actividad_rectora": true,
+            "busqueda_url": "https://www.google.com/search?q=Documento+22+El+juego+en+la+educaci%C3%B3n+inicial+MEN+Colombia+PDF"
+          },
+          {
+            "numero": 23,
+            "titulo": "La literatura en la educación inicial",
+            "actividad_rectora": true,
+            "busqueda_url": "https://www.google.com/search?q=Documento+23+La+literatura+en+la+educaci%C3%B3n+inicial+MEN+Colombia+PDF"
+          },
+          {
+            "numero": 24,
+            "titulo": "La exploración del medio en la educación inicial",
+            "actividad_rectora": true,
+            "busqueda_url": "https://www.google.com/search?q=Documento+24+La+exploraci%C3%B3n+del+medio+en+la+educaci%C3%B3n+inicial+MEN+Colombia+PDF"
+          },
+          {
+            "numero": 25,
+            "titulo": "Seguimiento al desarrollo integral de las niñas y los niños en la educación inicial",
+            "actividad_rectora": false,
+            "busqueda_url": "https://www.google.com/search?q=Documento+25+Seguimiento+al+desarrollo+integral+educaci%C3%B3n+inicial+MEN+Colombia+PDF"
+          }
+        ],
+        "busqueda": {
+          "query": "Serie de Orientaciones Pedagógicas para la Educación Inicial documentos 20 al 25 MEN site:mineducacion.gov.co OR site:colombiaaprende.edu.co",
+          "url": "https://www.google.com/search?q=Serie+de+Orientaciones+Pedag%C3%B3gicas+para+la+Educaci%C3%B3n+Inicial+documentos+20+al+25+MEN+site%3Amineducacion.gov.co+OR+site%3Acolombiaaprende.edu.co"
+        }
+      },
+      {
+        "id": "dba-transicion",
+        "nombre": "Derechos Básicos de Aprendizaje (DBA) de Transición",
+        "descripcion": "Conjunto de aprendizajes estructurantes que construyen los niños y niñas al finalizar el grado transición.",
+        "busqueda": {
+          "query": "\"Derechos Básicos de Aprendizaje\" Transición MEN Colombia PDF site:colombiaaprende.edu.co OR site:mineducacion.gov.co",
+          "url": "https://www.google.com/search?q=%22Derechos+B%C3%A1sicos+de+Aprendizaje%22+Transici%C3%B3n+MEN+Colombia+PDF+site%3Acolombiaaprende.edu.co+OR+site%3Amineducacion.gov.co"
+        }
+      }
+    ]
+  },
+  "referentes_basica_primaria": [
+    {
+      "id": "lineamientos-curriculares",
+      "nombre": "Lineamientos Curriculares",
+      "que_define": "Fundamentos epistemológicos, pedagógicos y curriculares de cada área.",
+      "alcance_primaria": "Todas las áreas obligatorias. Incluye actualizaciones recientes del MEN en Formación Integral, Formación Ciudadana, Desarrollo Socioemocional y Ciencias Sociales.",
+      "busqueda": {
+        "query": "\"Lineamientos Curriculares\" MEN Colombia site:mineducacion.gov.co OR site:colombiaaprende.edu.co",
+        "url": "https://www.google.com/search?q=%22Lineamientos+Curriculares%22+MEN+Colombia+site%3Amineducacion.gov.co+OR+site%3Acolombiaaprende.edu.co"
+      }
+    },
+    {
+      "id": "ebc",
+      "nombre": "Estándares Básicos de Competencias (EBC)",
+      "sigla": "EBC",
+      "que_define": "Criterios claros sobre lo que el estudiante debe saber y saber hacer.",
+      "alcance_primaria": "Organizados por grupos de grados (1° a 3° y 4° a 5°) en Lenguaje, Matemáticas, Ciencias y Ciudadanas.",
+      "busqueda": {
+        "query": "\"Estándares Básicos de Competencias\" MEN Colombia PDF site:mineducacion.gov.co OR site:colombiaaprende.edu.co",
+        "url": "https://www.google.com/search?q=%22Est%C3%A1ndares+B%C3%A1sicos+de+Competencias%22+MEN+Colombia+PDF+site%3Amineducacion.gov.co+OR+site%3Acolombiaaprende.edu.co"
+      }
+    },
+    {
+      "id": "dba-primaria",
+      "nombre": "Derechos Básicos de Aprendizaje (DBA)",
+      "sigla": "DBA",
+      "que_define": "Aprendizajes estructurantes mínimos que se deben garantizar cada año.",
+      "alcance_primaria": "Organizados grado a grado (1° a 5°) en Lenguaje, Matemáticas, Ciencias Naturales, Ciencias Sociales e Inglés.",
+      "busqueda": {
+        "query": "\"Derechos Básicos de Aprendizaje\" primaria MEN Colombia site:colombiaaprende.edu.co OR site:mineducacion.gov.co",
+        "url": "https://www.google.com/search?q=%22Derechos+B%C3%A1sicos+de+Aprendizaje%22+primaria+MEN+Colombia+site%3Acolombiaaprende.edu.co+OR+site%3Amineducacion.gov.co"
+      }
+    },
+    {
+      "id": "mallas-de-aprendizaje",
+      "nombre": "Mallas de Aprendizaje",
+      "que_define": "Articulación práctica de los EBC y los DBA con sugerencias didácticas y de evaluación.",
+      "alcance_primaria": "Grado a grado (1° a 5°), orientadas a aterrizar el currículo en el aula.",
+      "busqueda": {
+        "query": "\"Mallas de Aprendizaje\" primaria MEN Colombia site:colombiaaprende.edu.co OR site:mineducacion.gov.co",
+        "url": "https://www.google.com/search?q=%22Mallas+de+Aprendizaje%22+primaria+MEN+Colombia+site%3Acolombiaaprende.edu.co+OR+site%3Amineducacion.gov.co"
+      }
+    },
+    {
+      "id": "orientaciones-pedagogicas-areas",
+      "nombre": "Orientaciones Pedagógicas por Área y Población",
+      "que_define": "Guías específicas para áreas sin EBC tradicionales o poblaciones particulares.",
+      "alcance_primaria": "Educación Artística, Educación Física, Tecnología e Informática, Educación Religiosa y grupos étnicos.",
+      "busqueda": {
+        "query": "\"Orientaciones Pedagógicas\" Educación Artística Física Tecnología MEN Colombia site:mineducacion.gov.co OR site:colombiaaprende.edu.co",
+        "url": "https://www.google.com/search?q=%22Orientaciones+Pedag%C3%B3gicas%22+Educaci%C3%B3n+Art%C3%ADstica+F%C3%ADsica+Tecnolog%C3%ADa+MEN+Colombia+site%3Amineducacion.gov.co+OR+site%3Acolombiaaprende.edu.co"
+      }
+    }
+  ],
+  "gestion_institucional": [
+    {
+      "id": "guia-34",
+      "nombre": "Guía N° 34 (Guía para el Mejoramiento Institucional)",
+      "descripcion": "Orienta la autoevaluación institucional y el Plan de Mejoramiento Institucional (PMI) en las cuatro áreas de gestión: directiva, académica, administrativa y comunitaria.",
+      "busqueda": {
+        "query": "\"Guía 34\" mejoramiento institucional MEN Colombia PDF site:mineducacion.gov.co",
+        "url": "https://www.google.com/search?q=%22Gu%C3%ADa+34%22+mejoramiento+institucional+MEN+Colombia+PDF+site%3Amineducacion.gov.co"
+      }
+    },
+    {
+      "id": "pei-siee",
+      "nombre": "Proyecto Educativo Institucional (PEI) y Sistema Institucional de Evaluación de Estudiantes (SIEE)",
+      "descripcion": "Documentos rectores internos construidos por cada establecimiento educativo que definen el modelo pedagógico, el plan de estudios y las reglas de evaluación y promoción.",
+      "busqueda": {
+        "query": "PEI SIEE lineamientos construcción MEN Colombia site:mineducacion.gov.co OR site:colombiaaprende.edu.co",
+        "url": "https://www.google.com/search?q=PEI+SIEE+lineamientos+construcci%C3%B3n+MEN+Colombia+site%3Amineducacion.gov.co+OR+site%3Acolombiaaprende.edu.co"
+      }
+    }
+  ],
+  "ejemplo_articulacion_curricular": {
+    "area": "Matemáticas",
+    "grado": "1°",
+    "tema": "La suma (adición) con material concreto reciclable",
+    "objetivo_aprendizaje": "Resolver situaciones sencillas de suma (hasta el 20) reuniendo colecciones con material concreto y representándolas gráficamente.",
+    "recursos": [
+      "Tapas plásticas de dos colores (material reciclable)",
+      "Vasos desechables o cajas de huevos",
+      "Dados",
+      "Cuaderno y lápiz"
+    ],
+    "matriz_articulacion": {
+      "ebc": {
+        "ciclo": "1° a 3°",
+        "rol": "El horizonte (pensamiento matemático y competencia general del ciclo).",
+        "enunciado": "Pensamiento numérico: Resuelvo y formulo problemas en situaciones aditivas de composición y de transformación."
+      },
+      "dba": {
+        "grado": "1°",
+        "rol": "La meta del año (aprendizaje estructurante mínimo).",
+        "numero": "DBA 2",
+        "enunciado": "Utiliza diferentes estrategias para contar, realizar operaciones (suma y resta) y resolver problemas aditivos.",
+        "evidencia": "Realiza conteos y determina la cantidad total de elementos al reunir dos colecciones."
+      },
+      "malla_aprendizaje": {
+        "rol": "El 'cómo' didáctico (sugerencias metodológicas, progresión y errores frecuentes).",
+        "estrategia": "Trabajar la transición Concreto -> Pictórico -> Simbólico. Fomentar el sobreconteo (seguir contando desde el primer número en vez de volver a empezar desde 1)."
+      }
+    },
+    "secuencia_didactica": [
+      {
+        "momento": "Exploración",
+        "duracion_minutos": 10,
+        "descripcion": "Plantear un reto cotidiano sin usar aún el signo '+': 'Si tenemos 5 tapas azules en este vaso y le echamos 3 tapas rojas, ¿cuántas hay en total?'. Observar si los niños cuentan desde 1 o aplican sobreconteo desde 5."
+      },
+      {
+        "momento": "Estructuración",
+        "duracion_minutos": 15,
+        "descripcion": "Modelar la transición Concreto -> Pictórico -> Simbólico: juntar físicamente las tapas, dibujarlas en el cuaderno y presentar la escritura matemática (5 + 3 = 8) explicando '+' como 'reunir' o 'agregar'."
+      },
+      {
+        "momento": "Práctica y Transferencia",
+        "duracion_minutos": 20,
+        "descripcion": "En parejas, usar cajas de huevos como 'máquina de sumar': un compañero lanza el dado y mete esa cantidad de tapas; el otro lanza de nuevo y agrega las suyas. Registran el dibujo y la operación en el cuaderno."
+      },
+      {
+        "momento": "Valoración / Evaluación formativa",
+        "duracion_minutos": 10,
+        "descripcion": "Verificar la evidencia del DBA mediante lista de chequeo rápida mientras se recorre el aula.",
+        "criterios_verificacion": [
+          "¿Reúne correctamente las dos colecciones?",
+          "¿Cuenta sin saltarse elementos?",
+          "¿Logra relacionar la cantidad de tapas con el número escrito?"
+        ]
+      }
+    ]
+  }
+}

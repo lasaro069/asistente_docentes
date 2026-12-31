@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, FolderOpen, LogOut, Sparkles, UserCircle } from "lucide-react";
+import { BookOpen, CalendarRange, FolderOpen, LogOut, Sparkles, UserCircle } from "lucide-react";
 
 interface AppHeaderProps {
   email?: string | null;
@@ -11,6 +11,7 @@ interface AppHeaderProps {
 
 const NAV_ITEMS = [
   { href: "/", label: "Generar", icon: Sparkles },
+  { href: "/planeadores", label: "Planeadores", icon: CalendarRange },
   { href: "/recursos", label: "Mis recursos", icon: FolderOpen },
   { href: "/perfil", label: "Mi perfil", icon: UserCircle },
 ] as const;

@@ -38,7 +38,7 @@ export default function Home() {
   }, [accessToken]);
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
+    <main className="mx-auto w-full max-w-4xl space-y-6">
       <AppHeader email={session?.user.email} onSignOut={signOut} />
 
       {!authReady ? null : !session ? (
